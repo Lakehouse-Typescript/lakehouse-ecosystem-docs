@@ -1,0 +1,17 @@
+# Build Substrait plans
+
+Substrait relations preserve the semantics defined by the specification. A
+Project appends its expressions to the input fields; its `emit` mapping selects
+and orders the fields returned from the relation.
+
+```ts
+import { emitFields, fieldReference, project } from 'substrait';
+
+const relation = project(input, [fieldReference(0), fieldReference(1)], {
+  common: emitFields([2, 3]),
+});
+```
+
+This selects the two newly projected fields after the input fields. The
+[Substrait package example](https://github.com/Lakehouse-Typescript/substrait/blob/main/README.md)
+shows the complete plan and serialization flow.

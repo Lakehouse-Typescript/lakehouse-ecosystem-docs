@@ -1,0 +1,88 @@
+# Shared contracts across packages
+
+The packages keep format-specific schemas authoritative and expose APIs suited
+to their work. Shared adapters can make values, IO, errors, and cancellation
+easier to move between those APIs while preserving each format's metadata.
+
+## Current data shapes
+
+| Area | Current shape | Source examples |
+| --- | --- | --- |
+| Schema-aware row APIs | Named objects, often with schema-derived TypeScript row types. | [`iceberg-typescript`](https://github.com/Lakehouse-Typescript/iceberg-typescript/blob/main/src/metadata/schema/define-schema.ts), [`delta-typescript`](https://github.com/Lakehouse-Typescript/delta-lake/blob/main/src/schema-builder.ts), [`parquet-typescript`](https://github.com/Lakehouse-Typescript/parquet-typescript/blob/main/src/rows/index.ts) |
+| SQL results | Positional `SqlRow` values with explicit decimal and timestamp value objects. | [`iceberg-sql`](https://github.com/Lakehouse-Typescript/iceberg-sql/blob/main/src/values/values-core.ts), [`spark-sql`](https://github.com/Lakehouse-Typescript/spark-sql/blob/main/src/values/values-core.ts) |
+| Columnar interchange | Arrow `Schema` and `RecordBatch` values. | [`arrow-flight`](https://github.com/Lakehouse-Typescript/arrow-flight/blob/main/src/flight/ipc.ts) |
+| Streaming records | Generic values paired with event timestamps in milliseconds. | [`flink-typescript`](https://github.com/Lakehouse-Typescript/flink-typescript/blob/main/src/stream/types.ts) |
+| File access | Format-specific range and storage interfaces. | [`iceberg-typescript`](https://github.com/Lakehouse-Typescript/iceberg-typescript/blob/main/src/io/files/file-io.ts), [`delta-typescript`](https://github.com/Lakehouse-Typescript/delta-lake/blob/main/src/storage.ts), [`parquet-typescript`](https://github.com/Lakehouse-Typescript/parquet-typescript/blob/main/src/io/range-file.ts) |
+
+Several core values already share useful conventions: signed 64-bit table
+values use `bigint`, SQL NULL uses `null`, and typed row APIs preserve schema
+nullability. Decimal and timestamp APIs also preserve exact values, with
+representations selected to fit the source format and runtime.
+
+## Decisions for a shared data model
+
+Three implementation shapes are available. Scores are engineering judgments
+from the current package boundaries; 100 is the strongest fit for that
+criterion.
+
+| Approach | Exactness | Format fidelity | Migration effort | Overall fit |
+| --- | ---: | ---: | ---: | ---: |
+| Typed JavaScript values plus schema adapters | 92 | 96 | 82 | **92** |
+| Arrow-first columnar model | 98 | 84 | 58 | **78** |
+| Fully tagged format-neutral value tree | 100 | 88 | 42 | **64** |
+
+The selected local direction is typed JavaScript values with schema adapters.
+It keeps readable row APIs, maps large integers to `bigint`, represents
+decimals with an exact coefficient and scale, and preserves timestamp unit and
+timezone metadata at format boundaries. Arrow remains the columnar exchange
+format, and each file format keeps its own schema as the source of truth.
+
+## Target cross-package value conventions
+
+Adapters follow these conventions when moving values between packages:
+
+| Value | Cross-package convention | Boundary rule |
+| --- | --- | --- |
+| Rows | Named JavaScript objects whose keys follow the source schema. | Keep field order and field identity in the schema adapter. |
+| Large integers | `bigint`. | Convert to `number` only when the target range is safe and the caller chooses that conversion. |
+| Decimals | Exact coefficient (`bigint`) plus scale. | Preserve precision and scale; use decimal strings for JSON transport. |
+| Timestamps | Integer epoch value plus explicit unit (`ms`, `us`, or `ns`). | Keep timestamp versus timestamptz semantics and timezone metadata in the schema adapter. |
+| Nulls | JavaScript `null`. | Use `undefined` for an omitted optional property, not for SQL or table NULL. |
+| Columnar data | Apache Arrow `Schema` and `RecordBatch`. | Convert to row objects only at row-oriented API boundaries. |
+
+Adapters remain explicit about conversions that can lose precision. A schema
+adapter carries field IDs, requiredness, nested types, decimal precision and
+scale, timestamp semantics, and format-specific metadata alongside values.
+
+## Target storage, errors, and streaming conventions
+
+Package adapters use these structural expectations at integration boundaries:
+
+| Area | Local convention |
+| --- | --- |
+| Storage | Range reads use a `bigint` offset and a byte length; writes and deletes identify one URI; listing is prefix-based. Format adapters retain format-specific commit and atomicity rules. |
+| Errors | Expose a stable string `code` and preserve the original `cause`. Retry adapters classify transient service and network failures by code or status. |
+| Cancellation | Accept `AbortSignal` for cancellable work and propagate its reason through nested operations. |
+| Streaming | Use `AsyncIterable` for pull-based streams, with an explicit close or cancellation path for owned resources. |
+
+The local `lakehouse-kafka` retry adapter applies error classification and
+cancellation to Iceberg and Delta destinations. Package adapters remain the
+place to translate storage, protocol, and engine-specific errors while keeping
+independent npm packages installable.
+
+## Architecture workstreams
+
+| Workstream | Shared outcome |
+| --- | --- |
+| Rows and schemas | Common row adapters and a schema view that retain field IDs, nullability, nested types, and format metadata. |
+| Decimal, timestamp, BigInt, and null | Exact values and explicit conversions at package boundaries. |
+| Storage and filesystems | A small shared range/read/write contract with adapters for local and cloud stores. |
+| Errors and retries | Stable cross-package codes, retryability, and consistent conflict handling. |
+| Cancellation and streaming | `AbortSignal` and async iteration behavior that composes across clients and sinks. |
+| Columnar execution | Reuse Arrow batches where a columnar boundary improves scans and interchange. |
+| Local development | One reproducible environment for brokers, catalogs, engines, and consumer workflows. |
+| Ecosystem install | Evaluate an optional convenience package after the core package boundaries settle. |
+
+The [compatibility matrix](/compatibility) records the independent clients and
+fresh npm consumer workflows that can provide evidence as these contracts
+evolve.
