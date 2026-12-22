@@ -28,6 +28,7 @@ reference for API details and standalone examples.
 | Package | Role |
 | --- | --- |
 | [`iceberg-sql`](https://github.com/Lakehouse-Typescript/iceberg-sql) | SQL sessions over Iceberg tables and metadata. |
+| [`lakehouse-mcp`](https://github.com/Lakehouse-Typescript/lakehouse-mcp) | Read-only catalog discovery and SQL through MCP. |
 | [`spark-sql`](https://github.com/Lakehouse-Typescript/spark-sql) | Spark SQL workflows and Iceberg snapshot reads. |
 | [`substrait`](https://github.com/Lakehouse-Typescript/substrait) | Substrait expression and relation plan construction. |
 | [`arrow-flight`](https://github.com/Lakehouse-Typescript/arrow-flight) | Arrow Flight client/server RPC and Flight SQL support. |

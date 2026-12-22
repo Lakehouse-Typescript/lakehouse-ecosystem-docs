@@ -1,5 +1,13 @@
 # Shared contracts across packages
 
+On this page
+
+- [Current data shapes](#current-data-shapes)
+- [Decisions for a shared data model](#decisions-for-a-shared-data-model)
+- [Target cross-package value conventions](#target-cross-package-value-conventions)
+- [Target storage, errors, and streaming conventions](#target-storage-errors-and-streaming-conventions)
+- [Architecture workstreams](#architecture-workstreams)
+
 The packages keep format-specific schemas authoritative and expose APIs suited
 to their work. Shared adapters can make values, IO, errors, and cancellation
 easier to move between those APIs while preserving each format's metadata.
