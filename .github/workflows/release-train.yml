@@ -1,0 +1,124 @@
+name: Published release train
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      check:
+        description: Packages to verify
+        type: choice
+        options: [published, candidates, both]
+        default: published
+      iceberg_typescript_ref:
+        description: Iceberg TypeScript branch, tag, or commit
+        type: string
+        default: main
+      iceberg_sql_ref:
+        description: Iceberg SQL branch, tag, or commit
+        type: string
+        default: main
+      iceberg_catalog_ref:
+        description: Iceberg catalog branch, tag, or commit
+        type: string
+        default: main
+      lakehouse_kafka_ref:
+        description: Lakehouse Kafka branch, tag, or commit
+        type: string
+        default: main
+      lakehouse_mcp_ref:
+        description: Lakehouse MCP branch, tag, or commit
+        type: string
+        default: main
+      tableflow_ref:
+        description: Tableflow branch, tag, or commit
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24
+      - run: npm run test:release-train
+
+  published:
+    if: github.event_name == 'workflow_dispatch' && inputs.check != 'candidates'
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm run check:release-train
+
+  candidates:
+    if: github.event_name == 'workflow_dispatch' && (inputs.check == 'candidates' || inputs.check == 'both')
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: lakehouse-ecosystem-docs
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: lakehouse-ecosystem-docs/package-lock.json
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/iceberg-typescript
+          ref: ${{ inputs.iceberg_typescript_ref }}
+          path: iceberg-typescript
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/iceberg-sql
+          ref: ${{ inputs.iceberg_sql_ref }}
+          path: iceberg-sql
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/iceberg-catalog
+          ref: ${{ inputs.iceberg_catalog_ref }}
+          path: iceberg-catalog
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/lakehouse-kafka
+          ref: ${{ inputs.lakehouse_kafka_ref }}
+          path: lakehouse-kafka
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/lakehouse-mcp
+          ref: ${{ inputs.lakehouse_mcp_ref }}
+          path: lakehouse-mcp
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/tableflow
+          ref: ${{ inputs.tableflow_ref }}
+          path: tableflow
+          persist-credentials: false
+      - name: Pack sibling candidates in isolated copies
+        working-directory: lakehouse-ecosystem-docs
+        run: node scripts/pack-release-candidates.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/release-candidates"
+      - name: Check candidate README installs
+        working-directory: lakehouse-ecosystem-docs
+        run: npm run check:release-train -- --candidate-dir "$RUNNER_TEMP/release-candidates"

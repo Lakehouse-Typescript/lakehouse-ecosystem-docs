@@ -1,0 +1,123 @@
+name: PostgreSQL CDC recovery
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      iceberg_typescript_ref:
+        description: Iceberg TypeScript branch, tag, or commit
+        type: string
+        default: main
+      iceberg_sql_ref:
+        description: Iceberg SQL branch, tag, or commit
+        type: string
+        default: main
+      iceberg_catalog_ref:
+        description: Iceberg catalog branch, tag, or commit
+        type: string
+        default: main
+      lakehouse_kafka_ref:
+        description: Lakehouse Kafka branch, tag, or commit
+        type: string
+        default: main
+      lakehouse_mcp_ref:
+        description: Lakehouse MCP branch, tag, or commit
+        type: string
+        default: main
+      debezium_ref:
+        description: Debezium branch, tag, or commit
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: demo
+          POSTGRES_DB: demo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d demo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      kafka:
+        image: apache/kafka:4.4.0
+        ports:
+          - 9092:9092
+        options: >-
+          --health-cmd "bash -c 'echo > /dev/tcp/localhost/9092'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: lakehouse-ecosystem-docs
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.x
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/iceberg-typescript
+          ref: ${{ inputs.iceberg_typescript_ref || 'main' }}
+          path: iceberg-typescript
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/iceberg-sql
+          ref: ${{ inputs.iceberg_sql_ref || 'main' }}
+          path: iceberg-sql
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/iceberg-catalog
+          ref: ${{ inputs.iceberg_catalog_ref || 'main' }}
+          path: iceberg-catalog
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/lakehouse-kafka
+          ref: ${{ inputs.lakehouse_kafka_ref || 'main' }}
+          path: lakehouse-kafka
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/lakehouse-mcp
+          ref: ${{ inputs.lakehouse_mcp_ref || 'main' }}
+          path: lakehouse-mcp
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Lakehouse-Typescript/debezium
+          ref: ${{ inputs.debezium_ref || 'main' }}
+          path: debezium
+          persist-credentials: false
+      - name: Enable PostgreSQL logical replication
+        env:
+          POSTGRES_SERVICE: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$POSTGRES_SERVICE" psql -U postgres -d demo -c "ALTER SYSTEM SET wal_level = 'logical'"
+          docker restart "$POSTGRES_SERVICE"
+          for attempt in {1..30}; do
+            if docker exec "$POSTGRES_SERVICE" pg_isready -U postgres -d demo; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Build and install the package stack
+        run: bash lakehouse-ecosystem-docs/examples/postgres-cdc/prepare-local.sh
+      - name: Verify recovery
+        working-directory: lakehouse-ecosystem-docs/examples/postgres-cdc
+        env:
+          DEMO_PG_URL: postgresql://postgres:demo@127.0.0.1:5432/demo
+          DEMO_KAFKA_BROKERS: 127.0.0.1:9092
+        run: npm run check

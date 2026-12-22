@@ -6,6 +6,8 @@
     "node": ">=22.15.0"
   },
   "scripts": {
+    "test:release-train": "node --test scripts/release-train.test.mjs scripts/pack-release-candidates.test.mjs",
+    "check:release-train": "node scripts/check-release-train.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
