@@ -13,15 +13,11 @@ and binds to `127.0.0.1` for this local session.
 
 ## Install
 
-Use Node.js 24, npm, Git, and a POSIX shell in an empty directory.
-Build `postgres-database` from source and install the resulting archive
-alongside the published client library.
+Use Node.js 24 and npm in an empty directory.
 
 ```sh
 npm init -y
-git clone https://github.com/Lakehouse-Typescript/postgres-database.git source
-(cd source && npm ci && npm run build && npm pack --ignore-scripts --pack-destination ..)
-npm install ./postgres-database-*.tgz postgres-protocol
+npm install postgres-database postgres-protocol
 ```
 
 ## Run the example

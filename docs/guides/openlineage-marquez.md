@@ -10,15 +10,11 @@ the optional PGlite dependency installed by npm and passes the application’s
 
 ## Install
 
-Use Node.js 24, npm, Git, and a POSIX shell in an empty directory.
-Build `marquez-typescript` from source and install the resulting archive
-alongside the published OpenLineage SDK.
+Use Node.js 24 and npm in an empty directory.
 
 ```sh
 npm init -y
-git clone https://github.com/Lakehouse-Typescript/marquez-typescript.git source
-(cd source && npm ci && npm run build && npm pack --ignore-scripts --pack-destination ..)
-npm install ./marquez-typescript-*.tgz openlineage
+npm install marquez-typescript openlineage
 ```
 
 ## Run the example
@@ -42,7 +38,7 @@ try {
     outputs: [{ namespace: 'shop', name: 'sales' }],
   });
   await client.emit(event);
-  const { items } = await client.listJobs('shop');
+  const { items } = await client.listJobs('shop').page();
   console.log(items.map(job => job.name));
 } finally {
   await app.close();

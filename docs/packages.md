@@ -11,13 +11,10 @@ step, try [Delta with Spark and Iceberg](/guides/delta-spark-iceberg),
 ## Install a package
 
 Run `npm install <package>` with the package name in the tables below.
-For examples that use a source checkout, follow the build instructions for [Argo CD](https://github.com/Lakehouse-Typescript/argocd#try-it),
-[Git](https://github.com/Lakehouse-Typescript/git-typescript#quick-start),
-[Marquez](https://github.com/Lakehouse-Typescript/marquez-typescript#quick-start),
-[PostgreSQL](https://github.com/Lakehouse-Typescript/postgres-database#quick-start),
-[Ray](https://github.com/Lakehouse-Typescript/ray-typescript#getting-started),
-[Snowflake Analytics](https://github.com/Lakehouse-Typescript/snowflake-analytics#local-dashboard),
-or [XGBoost](https://github.com/Lakehouse-Typescript/xgboost-typescript#quick-start).
+For [Argo CD](https://github.com/Lakehouse-Typescript/argocd#try-it), follow
+the source setup. The [Snowflake dashboard](https://github.com/Lakehouse-Typescript/snowflake-analytics#local-dashboard)
+and [Ray sample workloads](https://github.com/Lakehouse-Typescript/ray-typescript#run-the-examples)
+also use a checkout. Their libraries and CLIs install directly from npm.
 
 ## Streaming and orchestration
 
