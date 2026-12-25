@@ -1,5 +1,20 @@
 {
   "name": "lakehouse-ecosystem-docs",
+  "description": "Guides and compatibility notes for Lakehouse TypeScript projects.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/issues"
+  },
+  "keywords": [
+    "lakehouse",
+    "documentation",
+    "interoperability",
+    "typescript"
+  ],
   "private": true,
   "type": "module",
   "engines": {
@@ -8,6 +23,7 @@
   "scripts": {
     "test:release-train": "node --test scripts/release-train.test.mjs scripts/pack-release-candidates.test.mjs",
     "check:release-train": "node scripts/check-release-train.mjs",
+    "check:packages": "node scripts/check-package-set.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"

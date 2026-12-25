@@ -21,6 +21,14 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Local examples',
+        items: [
+          { text: 'Read Delta rows with Spark and Iceberg', link: '/guides/delta-spark-iceberg' },
+          { text: 'Query a local PostgreSQL server', link: '/guides/postgres-local' },
+          { text: 'Record a job in Marquez', link: '/guides/openlineage-marquez' },
+        ],
+      },
+      {
         text: 'Engineering tasks',
         items: [
           { text: 'Stream Kafka into lakehouse tables', link: '/guides/kafka-to-lakehouse' },
@@ -28,6 +36,7 @@ export default defineConfig({
           { text: 'Exchange Arrow Flight data', link: '/guides/arrow-flight' },
           { text: 'Use external Python clients', link: '/guides/python-interop' },
           { text: 'Build Substrait plans', link: '/guides/substrait-plans' },
+          { text: 'Explore Iceberg with MCP', link: '/guides/explore-iceberg-with-mcp' },
           { text: 'Run stateful stream jobs', link: '/guides/flink-streams' },
         ],
       },

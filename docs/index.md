@@ -12,6 +12,12 @@ hero:
       text: View compatibility
       link: /compatibility
 features:
+  - title: Read one table two ways
+    details: Write two Delta rows, query them with Spark, and check the Iceberg mirror on your machine.
+    link: /guides/delta-spark-iceberg
+  - title: Run a local PostgreSQL query
+    details: Start a server on a temporary port and send a parameterized query from a TypeScript client.
+    link: /guides/postgres-local
   - title: Stream into tables
     details: Connect Kafka consumers to Iceberg and Delta sinks with durable checkpoints and observable progress.
     link: /guides/kafka-to-lakehouse
@@ -26,6 +32,6 @@ features:
     link: /compatibility
 ---
 
-The package map connects focused libraries into practical workflows. Each task
-page links to package documentation and the compatibility checks that exercise
-the same path.
+Follow a [local example](/tasks#run-locally) or find a standalone library in the
+[package map](/packages). To trace a job from input to output,
+[record an OpenLineage event in Marquez](/guides/openlineage-marquez).

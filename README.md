@@ -1,13 +1,23 @@
 # Lakehouse TypeScript ecosystem docs
 
-Task-based documentation and a compatibility matrix for the TypeScript
-streaming, lakehouse, query, and interoperability packages.
+Node.js 22.15.0+ · [Setup](#quick-start) · [Package map](docs/packages.md)
+
+Start with one package or try a complete workflow on your machine.
+Each example below lists its dependencies, includes a runnable script, and shows
+the result you should see.
+
+| Try locally | What you’ll see |
+| --- | --- |
+| [Read Delta rows with Spark and Iceberg](docs/guides/delta-spark-iceberg.md) | Two order IDs and an up-to-date Iceberg mirror. |
+| [Query a local PostgreSQL server](docs/guides/postgres-local.md) | A parameterized query returning `42`. |
+| [Record a job in Marquez](docs/guides/openlineage-marquez.md) | The saved job name `daily_sales`. |
 
 [Quick start](#quick-start) · [Guides](#guides) · [Development](#development)
 
 ## Quick start
 
-Use Node.js 22.15 or newer. Start the local documentation site.
+Choose a guide above to run its example. To preview the documentation site,
+use Node.js 22.15 or newer in this repository.
 
 ```sh
 npm ci
@@ -34,6 +44,42 @@ The [compatibility report](docs/compatibility.md) records published package
 results and cloud verification scope. Run `npm run check:release-train`
 to check the current published README installs and sibling versions.
 The report also covers packing and checking coordinated local candidates.
+
+## Test local packages together
+
+Place one tarball per package in a `candidates` directory. Use trusted builds
+since npm runs their install scripts. From this repository, run
+
+```sh
+npm run check:packages -- --individual --types ./candidates/*.tgz
+```
+
+`--individual` first installs each tarball in a fresh project with its
+published dependencies. The combined check installs all candidates together,
+checks strict peers, loads every package, and flags duplicate copies.
+`--types` also compiles the imports with strict TypeScript and Node types.
+Use the combined check alone to try a coordinated release before publishing
+its dependencies.
+
+Include `delta-typescript`, `spark-typescript`, `spark-sql`, `xtable-typescript`,
+and `iceberg-typescript` to write Delta rows, read them with Spark, and check
+the Iceberg mirror after each append. Everything runs locally.
+
+## Package and README conventions
+
+Start with the project name, its supported runtime, and a link to the npm
+package or local setup. Link back to this ecosystem guide. Follow with a short
+description, the first working example, and links to project-specific guides,
+development instructions, and licensing.
+
+Use the published package name in install commands. For a subpath such as
+`x402-typescript/core`, install `x402-typescript` and import the subpath.
+For a source build, give the working directory and build steps.
+
+Keep the package description, keywords, license, runtime range, repository,
+homepage, and bug tracker current. Include the repository directory for each
+workspace package. Add the project to the [package map](docs/packages.md)
+under the task it helps users complete.
 
 ## Development
 

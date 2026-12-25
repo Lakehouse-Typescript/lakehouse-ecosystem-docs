@@ -7,6 +7,8 @@ Choose a query path based on where the session runs:
 - DuckDB and ClickHouse provide independent SQL-engine reads in the Iceberg
   interoperability scenarios.
 
+For a complete local example, [write Delta rows and read the Iceberg mirror](/guides/delta-spark-iceberg).
+
 ## Use the current snapshot
 
 An open session can hold a table snapshot. Refresh the registered table after
