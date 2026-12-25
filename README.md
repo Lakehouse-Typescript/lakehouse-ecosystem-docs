@@ -81,6 +81,23 @@ homepage, and bug tracker current. Include the repository directory for each
 workspace package. Add the project to the [package map](docs/packages.md)
 under the task it helps users complete.
 
+## Check a public API before release
+
+Run these checks locally with archives from `npm pack`. Supply a named entry
+for each adapter you want to load. Include its optional provider in the
+consumer when the provider is required.
+
+```sh
+node scripts/check-package-set.mjs --strict-api --entry debezium/server ./debezium-*.tgz ./flink-typescript-*.tgz
+node scripts/check-package-set.mjs --strict-api --individual ./iceberg-sql-*.tgz ./spark-sql-*.tgz
+```
+
+`--strict-api` loads the named exports, checks declarations with exact
+optional properties and indexed access checks, and compiles invalid calls
+that TypeScript must reject. Each SQL package runs the same two-row fixture
+through collected results, streamed rows and streamed batches. Add
+`--individual` to exercise each archive alone before checking the combination.
+
 ## Development
 
 Build and preview the documentation site from a local checkout.

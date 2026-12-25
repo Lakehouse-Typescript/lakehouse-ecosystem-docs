@@ -5,7 +5,12 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 const { values, positionals } = parseArgs({
-  options: { individual: { type: 'boolean' }, types: { type: 'boolean' } },
+  options: {
+    individual: { type: 'boolean' },
+    types: { type: 'boolean' },
+    'strict-api': { type: 'boolean' },
+    entry: { type: 'string', multiple: true, default: [] },
+  },
   allowPositionals: true,
 });
 if (!positionals.length) throw new Error('Pass one or more npm package tarballs');
@@ -17,9 +22,20 @@ for (const file of positionals) {
   archives.set(name, 'file:' + path);
 }
 
+const strictApi = values['strict-api'];
+const types = strictApi || values.types;
+const entries = [...new Set(values.entry)];
+for (const entry of entries) {
+  if (![...archives.keys()].some(name => entry.startsWith(name + '/')) ||
+      entry.split('/').some(part => !part || part === '.' || part === '..')) {
+    throw new Error('Expected a named subpath of a supplied package: ' + entry);
+  }
+}
+
 function check(dependencies) {
   const cwd = mkdtempSync(join(tmpdir(), 'lakehouse-consumer-'));
-  const names = Object.keys(dependencies);
+  const roots = Object.keys(dependencies);
+  const names = [...roots, ...entries.filter(entry => roots.some(name => entry.startsWith(name + '/')))];
   const run = (command, args, stdout = 'ignore') => execFileSync(command, args, {
     cwd, stdio: ['ignore', stdout, 'inherit'], timeout: 600_000,
   });
@@ -27,7 +43,7 @@ function check(dependencies) {
     ? run(process.execPath, [process.env.npm_execpath, ...args])
     : run('npm', args);
   try {
-    const devDependencies = values.types ? { typescript: 'latest', '@types/node': 'latest' } : {};
+    const devDependencies = types ? { typescript: 'latest', '@types/node': 'latest' } : {};
     writeFileSync(join(cwd, 'package.json'), JSON.stringify({
       private: true, type: 'module', dependencies, devDependencies,
     }));
@@ -45,11 +61,35 @@ function check(dependencies) {
       run(process.execPath, ['--input-type=module', '-e',
         'await import(process.argv[1]); process.exit(0)', name]);
     }
-    if (values.types) {
+    if (strictApi) {
+      for (const name of ['iceberg-sql', 'spark-sql']) {
+        if (!roots.includes(name)) continue;
+        copyFileSync(new URL('./check-sql-limits.mjs', import.meta.url), join(cwd, 'sql.mjs'));
+        run(process.execPath, ['sql.mjs', name], 'inherit');
+      }
+    }
+    if (types) {
+      const cases = [];
+      if (strictApi && names.includes('debezium/server')) {
+        cases.push(
+          'declare const producer: import("debezium/server").EventHubsServerProducer;',
+          '// @ts-expect-error A batch must expose the Event Hubs batch operations.',
+          'await producer.sendBatch(123);',
+          '// @ts-expect-error Batch creation preserves its return type.',
+          '(await producer.createBatch()).nonexistent();',
+        );
+      }
+      if (strictApi && roots.includes('flink-typescript')) {
+        cases.push(
+          '// @ts-expect-error A void producer must declare whole-request acknowledgement.',
+          'const invalid: import("flink-typescript").KafkaProducerClient = { connect() {}, disconnect() {}, send() {} };',
+        );
+      }
       writeFileSync(join(cwd, 'consumer.mts'), names.map((name, i) =>
-        `import * as pkg${i} from ${JSON.stringify(name)}; void pkg${i};`).join('\n'));
+        `import * as pkg${i} from ${JSON.stringify(name)}; void pkg${i};`).concat(cases).join('\n'));
       run(process.execPath, [
         join(cwd, 'node_modules/typescript/bin/tsc'), '--noEmit', '--strict',
+        ...(strictApi ? ['--exactOptionalPropertyTypes', '--noUncheckedIndexedAccess', '--skipLibCheck', 'false'] : []),
         '--module', 'nodenext', '--target', 'es2023', '--types', 'node', 'consumer.mts',
       ], 'inherit');
     }
