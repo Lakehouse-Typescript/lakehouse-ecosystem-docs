@@ -10,9 +10,8 @@ step, try [Delta with Spark and Iceberg](/guides/delta-spark-iceberg),
 
 ## Install a package
 
-Use the npm name in the package README. Several projects start from a Git
-checkout and include build instructions for their examples. Follow the
-source setup for [Argo CD](https://github.com/Lakehouse-Typescript/argocd#try-it),
+Run `npm install <package>` with the package name in the tables below.
+For examples that use a source checkout, follow the build instructions for [Argo CD](https://github.com/Lakehouse-Typescript/argocd#try-it),
 [Git](https://github.com/Lakehouse-Typescript/git-typescript#quick-start),
 [Marquez](https://github.com/Lakehouse-Typescript/marquez-typescript#quick-start),
 [PostgreSQL](https://github.com/Lakehouse-Typescript/postgres-database#quick-start),
@@ -81,7 +80,7 @@ or [XGBoost](https://github.com/Lakehouse-Typescript/xgboost-typescript#quick-st
 | [`redis-platform`](https://github.com/Lakehouse-Typescript/redis-platform) | Use Redis clients, codecs and server callbacks. |
 | [`rabbitmq-typescript`](https://github.com/Lakehouse-Typescript/rabbitmq-typescript) | Exchange messages through an AMQP broker. |
 | [`elasticsearch-typescript`](https://github.com/Lakehouse-Typescript/elasticsearch-typescript) | Index and search documents. |
-| [`neo4j-typescript`](https://github.com/Lakehouse-Typescript/neo4j-typescript) | Store graphs and run Cypher queries. |
+| [`neo4j-database`](https://github.com/Lakehouse-Typescript/neo4j-typescript) | Store graphs and run Cypher queries. |
 | [`etcd-typescript`](https://github.com/Lakehouse-Typescript/etcd-typescript) | Run an etcd member or use the gRPC client. |
 
 ## Infrastructure and services
