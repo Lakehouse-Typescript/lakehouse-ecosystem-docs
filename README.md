@@ -12,7 +12,7 @@ the result you should see.
 | [Query a local PostgreSQL server](docs/guides/postgres-local.md) | A parameterized query returning `42`. |
 | [Record a job in Marquez](docs/guides/openlineage-marquez.md) | The saved job name `daily_sales`. |
 
-[Quick start](#quick-start) · [Guides](#guides) · [Development](#development)
+[Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guides](#guides) · [Development](#development)
 
 ## Quick start
 
@@ -71,6 +71,10 @@ Start with the project name, its supported runtime, and a link to the npm
 package or local setup. Link back to this ecosystem guide. Follow with a short
 description, the first working example, and links to project-specific guides,
 development instructions, and licensing.
+
+Link to `FEATURES.md` from the README navigation using the full GitHub URL
+so the link also works on npm. Group capabilities by task and link to working
+examples. Keep the guide focused on what a reader can do today.
 
 Use the published package name in install commands. For a subpath such as
 `x402-typescript/core`, install `x402-typescript` and import the subpath.
