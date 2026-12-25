@@ -44,6 +44,9 @@ function check(dependencies) {
     : run('npm', args);
   try {
     const devDependencies = types ? { typescript: 'latest', '@types/node': 'latest' } : {};
+    const pairedPubSub = strictApi && roots.includes('airbyte-typescript') && roots.includes('debezium');
+    // Exercise declaration resolution with the optional SDK actually installed.
+    if (pairedPubSub) devDependencies['@google-cloud/pubsub'] = '^6.5.0';
     writeFileSync(join(cwd, 'package.json'), JSON.stringify({
       private: true, type: 'module', dependencies, devDependencies,
     }));
@@ -70,6 +73,15 @@ function check(dependencies) {
     }
     if (types) {
       const cases = [];
+      if (pairedPubSub) {
+        cases.push(
+          'declare const publisher: import("debezium").PubSubServerClient;',
+          'declare const settings: import("debezium").PubSubServerPublishOptions;',
+          'publisher.topic("events", settings);',
+          '// @ts-expect-error The sink sends numeric batching thresholds.',
+          'publisher.topic("events", { ...settings, batching: { ...settings.batching, maxBytes: "4" } });',
+        );
+      }
       if (strictApi && names.includes('debezium/server')) {
         cases.push(
           'declare const producer: import("debezium/server").EventHubsServerProducer;',

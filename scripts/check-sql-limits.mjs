@@ -26,3 +26,29 @@ for (const method of ['query', 'stream', 'streamBatches']) {
   else assert.equal(await full, 2);
 }
 console.log('PASS', name, 'row limits across query, stream and streamBatches');
+
+for (const method of ['query', 'stream', 'streamBatches']) {
+  const session = new SqlSession();
+  const collect = async (statement, options) => {
+    const result = await session[method](statement, options);
+    const rows = [];
+    for await (const item of result.batches ?? result.rows) {
+      if (method === 'streamBatches') rows.push(item.rowCount);
+      else rows.push(1);
+    }
+    return rows.reduce((sum, count) => sum + count, 0);
+  };
+  assert.equal(await collect('SELECT 1 AS id WHERE 1 = 0'), 0);
+  const reason = new Error('caller stopped the read');
+  await assert.rejects(collect(sql, { signal: AbortSignal.abort(reason) }), error => error === reason);
+
+  if (method !== 'query') {
+    const result = await session[method](sql, { batchSize: 1 });
+    const reader = (result.batches ?? result.rows)[Symbol.asyncIterator]();
+    assert.equal((await reader.next()).done, false);
+    await reader.return();
+    assert.equal((await reader.next()).done, true);
+  }
+  assert.equal(await collect(sql), 2);
+}
+console.log('PASS', name, 'empty results, cancellation, early return and session reuse');

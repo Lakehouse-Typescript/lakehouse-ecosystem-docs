@@ -88,9 +88,12 @@ for each adapter you want to load. Include its optional provider in the
 consumer when the provider is required.
 
 ```sh
+node scripts/check-package-set.mjs --strict-api --individual ./airbyte-typescript-*.tgz ./debezium-*.tgz
 node scripts/check-package-set.mjs --strict-api --entry debezium/server ./debezium-*.tgz ./flink-typescript-*.tgz
 node scripts/check-package-set.mjs --strict-api --individual ./iceberg-sql-*.tgz ./spark-sql-*.tgz
 ```
+
+The Airbyte and Debezium pair installs the Google Pub/Sub SDK for the combined check. Individual checks use each package’s own dependencies.
 
 `--strict-api` loads the named exports, checks declarations with exact
 optional properties and indexed access checks, and compiles invalid calls
