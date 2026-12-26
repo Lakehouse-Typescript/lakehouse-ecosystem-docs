@@ -94,12 +94,12 @@ release-train check confirms the coordinated releases once they are available.
 
 ### Support and verification scope
 
-| Scope | Status | Guidance |
+| Workflow | Choose | Verification and setup |
 | --- | --- | --- |
-| Directory catalog namespaces, views, and multi-table transactions | Unsupported | Use a SQL or REST catalog for the corresponding operations. See the [catalog support matrix](https://github.com/Lakehouse-Typescript/iceberg-typescript/blob/main/docs/feature-status.md#catalog-support). |
-| Node GCS and Azure entry points in browsers and Workers | Unsupported | Use a compatible remote storage binding or REST configuration. |
-| AWS Glue and signed S3, hosted Workers and R2 | Untested live | Sandbox workflows are available below. Local fixture results are recorded separately. |
-| S3 Tables, BigLake, Databricks, and OneLake cloud catalogs | Untested live | Opt-in [cloud catalog checks](https://github.com/Lakehouse-Typescript/iceberg-typescript/blob/main/interop/cloud-catalogs.test.mjs) accept disposable service configurations. |
+| Namespaces, views, and multi-table transactions | SQL or REST catalog | Choose a catalog that implements the operation using the [catalog support matrix](https://github.com/Lakehouse-Typescript/iceberg-typescript/blob/main/docs/feature-status.md#catalog-support). The directory catalog handles file-based table operations. |
+| GCS and Azure from browsers and Workers | Remote storage binding or REST configuration | Use the native GCS and Azure entry points in Node.js. |
+| AWS Glue and signed S3, hosted Workers and R2 | Sandbox workflows below | Local fixtures cover the recorded results. Live verification is pending. |
+| S3 Tables, BigLake, Databricks, and OneLake cloud catalogs | Opt-in [cloud catalog checks](https://github.com/Lakehouse-Typescript/iceberg-typescript/blob/main/interop/cloud-catalogs.test.mjs) | Use disposable service configurations. Live verification is pending. |
 
 For strict TypeScript checks of the published `iceberg-typescript/server` 0.9.0
 declarations, install `@azure/identity`, `google-auth-library`, and
