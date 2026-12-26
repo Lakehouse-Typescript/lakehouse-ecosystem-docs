@@ -1,3 +1,8 @@
+---
+title: "Stateful stream processing with Flink TypeScript"
+description: "Use event-time windows, managed state, and persistent checkpoints to process late records and resume a TypeScript stream after a restart."
+---
+
 # Run stateful stream jobs
 
 `flink-typescript` provides stream sources and transformations, event-time

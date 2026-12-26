@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress';
 
 export default defineConfig({
   title: 'Lakehouse TypeScript',
-  description: 'Task guides across streaming, lakehouse storage, query, and interoperability.',
+  description: 'Build TypeScript data pipelines with Kafka, Apache Iceberg, Delta Lake, and Spark SQL. Run local examples and check results across engines.',
   themeConfig: {
     nav: [
       { text: 'Tasks', link: '/tasks' },

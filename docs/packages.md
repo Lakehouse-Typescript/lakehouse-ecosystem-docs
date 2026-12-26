@@ -1,3 +1,8 @@
+---
+title: "TypeScript libraries for streaming, tables, and SQL"
+description: "Choose TypeScript packages for Kafka streams, Apache Iceberg and Delta Lake tables, SQL queries, data formats, and database connections."
+---
+
 # Package map
 
 Packages are organized by the work they handle. Follow the links to the package

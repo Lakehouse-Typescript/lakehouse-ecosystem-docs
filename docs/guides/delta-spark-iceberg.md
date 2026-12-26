@@ -1,3 +1,8 @@
+---
+title: "Query Delta Lake with Spark SQL and Apache Iceberg"
+description: "Write two orders to Delta Lake, query one order with Spark SQL, and verify both IDs through an Apache Iceberg mirror using TypeScript."
+---
+
 # Read Delta rows with Spark and Iceberg
 
 Write two orders to a local Delta table. Query the European order with Spark,

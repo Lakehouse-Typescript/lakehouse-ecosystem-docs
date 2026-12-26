@@ -1,3 +1,8 @@
+---
+title: "Apache Arrow Flight with TypeScript and gRPC"
+description: "Encode an Arrow schema as an IPC message in Node.js and see how Flight clients and servers exchange record batches over gRPC."
+---
+
 # Exchange Arrow Flight data
 
 `arrow-flight` exposes Flight clients and servers over gRPC. Arrow schemas in

@@ -1,10 +1,10 @@
-# Lakehouse TypeScript ecosystem docs
+# Lakehouse TypeScript — Data engineering guides
 
-Node.js 22.15.0+ · [Setup](#quick-start) · [Package map](docs/packages.md)
+Build TypeScript data pipelines with Kafka, Apache Iceberg, Delta Lake, and Spark SQL using runnable examples. Each local example below lists the packages to install, the script to run, and the result to check.
 
-Start with one package or try a complete workflow on your machine.
-Each example below lists its dependencies, includes a runnable script, and shows
-the result you should see.
+Node.js 22.15.0+ · [Package map](docs/packages.md)
+
+[Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guides](#guides) · [Development](#development)
 
 | Try locally | What you’ll see |
 | --- | --- |
@@ -12,11 +12,9 @@ the result you should see.
 | [Query a local PostgreSQL server](docs/guides/postgres-local.md) | A parameterized query returning `42`. |
 | [Record a job in Marquez](docs/guides/openlineage-marquez.md) | The saved job name `daily_sales`. |
 
-[Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guides](#guides) · [Development](#development)
-
 ## Quick start
 
-Choose a guide above to run its example. To preview the documentation site,
+Choose a local example from the table above. To preview the documentation site,
 use Node.js 22.15 or newer in this repository.
 
 ```sh

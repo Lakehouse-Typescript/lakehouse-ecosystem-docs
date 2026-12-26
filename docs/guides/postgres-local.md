@@ -1,3 +1,8 @@
+---
+title: "Query a local PostgreSQL server from TypeScript"
+description: "Start PostgreSQL on a local port, send a parameterized query through a TypeScript wire client, and check the returned value."
+---
+
 # Query a local PostgreSQL server
 
 Start a PostgreSQL server on a free loopback port, send a parameterized query

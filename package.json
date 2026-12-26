@@ -1,6 +1,6 @@
 {
   "name": "lakehouse-ecosystem-docs",
-  "description": "Guides and compatibility notes for Lakehouse TypeScript projects.",
+  "description": "Build TypeScript data pipelines with Kafka, Apache Iceberg, Delta Lake, and Spark SQL using runnable examples.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs.git"

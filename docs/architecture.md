@@ -1,3 +1,8 @@
+---
+title: "How TypeScript data packages share schemas and values"
+description: "Compare how the Lakehouse TypeScript libraries represent table schemas, values, storage, and streaming data across package boundaries."
+---
+
 # Shared contracts across packages
 
 On this page

@@ -1,9 +1,11 @@
 ---
+title: "Data engineering with TypeScript"
+description: "Build TypeScript data pipelines with Kafka, Apache Iceberg, Delta Lake, and Spark SQL. Run local examples and check results across engines."
 layout: home
 hero:
   name: Lakehouse TypeScript
-  text: Build data workflows across packages
-  tagline: Start from a task, then follow the packages and compatibility checks that support it.
+  text: Build streaming and SQL pipelines
+  tagline: Stream Kafka events into Iceberg or Delta Lake, query tables with Spark SQL, and check each result on your machine.
   actions:
     - theme: brand
       text: Choose a task

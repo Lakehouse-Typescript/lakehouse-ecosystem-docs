@@ -1,4 +1,6 @@
-# Lakehouse ecosystem guide features
+# Lakehouse TypeScript features
+
+[Quick start](README.md#quick-start) · [Choose a task](docs/tasks.md)
 
 ## Find a package
 

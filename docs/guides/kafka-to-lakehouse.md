@@ -1,3 +1,8 @@
+---
+title: "Stream Kafka records to Iceberg and Delta Lake"
+description: "Connect a TypeScript Kafka consumer to Iceberg and Delta Lake sinks and use table checkpoints to resume ingestion after a restart."
+---
+
 # Stream Kafka into lakehouse tables
 
 Use `lakehouse-kafka` to connect a Kafka consumer to Iceberg and Delta sink

@@ -1,3 +1,8 @@
+---
+title: "Lakehouse package compatibility and verification"
+description: "Check TypeScript package versions, supported storage configurations, and interoperability results for PyArrow, DuckDB, PyIceberg, and Kafka."
+---
+
 # Compatibility matrix
 
 On this page

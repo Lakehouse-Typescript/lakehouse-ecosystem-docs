@@ -1,8 +1,18 @@
+---
+title: "Query and refresh Apache Iceberg snapshots with SQL"
+description: "Choose an Iceberg SQL engine, register a table, and refresh its snapshot to read changes committed by another writer."
+---
+
 # Query and refresh Iceberg tables
 
-Choose a query path based on where the session runs:
+Use [`iceberg-typescript`](https://github.com/Lakehouse-Typescript/iceberg-typescript#quickstart)
+to define a schema, write rows, and scan table snapshots. To share a catalog
+across applications, run [`iceberg-catalog`](https://github.com/Lakehouse-Typescript/iceberg-catalog#quick-start)
+with SQLite or PostgreSQL.
 
-- `iceberg-sql` provides TypeScript SQL sessions over registered Iceberg tables.
+Choose a query engine based on where the session runs.
+
+- [`iceberg-sql`](https://github.com/Lakehouse-Typescript/iceberg-sql#quickstart) runs embedded SQL queries over registered Iceberg tables.
 - `spark-sql` provides Spark SQL execution for Iceberg workflows.
 - DuckDB and ClickHouse provide independent SQL-engine reads in the Iceberg
   interoperability scenarios.

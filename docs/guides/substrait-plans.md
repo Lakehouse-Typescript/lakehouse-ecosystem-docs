@@ -1,3 +1,8 @@
+---
+title: "Build Substrait query plans in TypeScript"
+description: "Build a Substrait projection in TypeScript and use an emit mapping to select and order fields for the next relation."
+---
+
 # Build Substrait plans
 
 Substrait relations preserve the semantics defined by the specification. A

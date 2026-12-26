@@ -1,3 +1,8 @@
+---
+title: "Test TypeScript data services with Python clients"
+description: "Check Apache Iceberg, Delta Lake, Arrow Flight, and Kafka interoperability with PyIceberg, DuckDB, delta-rs, PyArrow, and librdkafka."
+---
+
 # Use external Python clients
 
 The catalog and data packages include independent-client workflows for

@@ -1,3 +1,8 @@
+---
+title: "Track data lineage with OpenLineage and Marquez"
+description: "Create an OpenLineage job event in TypeScript, send it to an in-memory Marquez server, and look up the job by namespace."
+---
+
 # Record a job in Marquez
 
 Create an OpenLineage event for a job that reads orders and writes sales.

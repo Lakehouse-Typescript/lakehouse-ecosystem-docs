@@ -1,3 +1,8 @@
+---
+title: "Query Apache Iceberg with an MCP client"
+description: "Connect lakehouse-mcp to an Iceberg REST catalog, inspect schemas and snapshots, and run bounded read-only SQL queries."
+---
+
 # Explore Iceberg with MCP
 
 Use `lakehouse-mcp` to let an MCP client discover Iceberg tables, inspect

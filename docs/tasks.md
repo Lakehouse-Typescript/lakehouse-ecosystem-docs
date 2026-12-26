@@ -1,3 +1,8 @@
+---
+title: "Data engineering examples in TypeScript"
+description: "Choose a runnable example for a local PostgreSQL query, a Kafka pipeline, an Iceberg table, or an OpenLineage event in Marquez."
+---
+
 # Choose a task
 
 Try a [local example](#run-locally) or choose a task below. The package map shows each library's role, and
