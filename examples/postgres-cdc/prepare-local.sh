@@ -16,6 +16,15 @@ for package in iceberg-typescript iceberg-sql iceberg-catalog lakehouse-kafka la
     --exclude=.cache --exclude=.venv --exclude=.parity-env --exclude=.npmrc \
     --exclude='.env*' --exclude='*.pem' --exclude='*.key' --exclude='*.tgz' \
     -cf - . | tar -C "$copy" -xf -
+  # Keep the local dependency in Iceberg's lockfile, excluding other package archives.
+  if [[ $package == iceberg-typescript ]]; then
+    for archive in "$source_dir/$package/test/fixtures/arrow/"arrow-typescript-*.tgz; do
+      if [[ -f $archive ]]; then
+        mkdir -p "$copy/test/fixtures/arrow"
+        cp "$archive" "$copy/test/fixtures/arrow/"
+      fi
+    done
+  fi
   cd "$copy"
   npm ci --ignore-scripts --no-audit --no-fund
   case "$package" in
