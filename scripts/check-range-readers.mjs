@@ -39,6 +39,9 @@ for (const [bytes, read] of readers) {
   };
   await assert.rejects(read(short, {}));
 
+  for (const input of [bytes, Uint8Array.from(bytes).buffer]) {
+    assert.deepEqual(await read(input, {}), [{ id }]);
+  }
   for (const asyncRead of [false, true]) {
     const controller = new AbortController();
     const { signal } = controller;

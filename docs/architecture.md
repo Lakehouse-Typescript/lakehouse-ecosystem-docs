@@ -26,7 +26,7 @@ easier to move between those APIs while preserving each format's metadata.
 | SQL results | Positional `SqlRow` values with explicit decimal and timestamp value objects. | [`iceberg-sql`](https://github.com/Lakehouse-Typescript/iceberg-sql/blob/main/src/values/values-core.ts), [`spark-sql`](https://github.com/Lakehouse-Typescript/spark-sql/blob/main/src/values/values-core.ts) |
 | Columnar interchange | Arrow `Schema` and `RecordBatch` values. | [`arrow-flight`](https://github.com/Lakehouse-Typescript/arrow-flight/blob/main/src/flight/ipc.ts) |
 | Streaming records | Generic values paired with event timestamps in milliseconds. | [`flink-typescript`](https://github.com/Lakehouse-Typescript/flink-typescript/blob/main/src/stream/types.ts) |
-| File access | Format-specific range and storage interfaces. | [`iceberg-typescript`](https://github.com/Lakehouse-Typescript/iceberg-typescript/blob/main/src/io/files/file-io.ts), [`delta-typescript`](https://github.com/Lakehouse-Typescript/delta-lake/blob/main/src/storage.ts), [`parquet-typescript`](https://github.com/Lakehouse-Typescript/parquet-typescript/blob/main/src/io/range-file.ts) |
+| File access | Shared byte ranges with format-specific readers and storage adapters. | [`iceberg-typescript`](https://github.com/Lakehouse-Typescript/iceberg-typescript/blob/main/src/io/files/file-io.ts), [`delta-typescript`](https://github.com/Lakehouse-Typescript/delta-lake/blob/main/src/storage.ts), [`parquet-typescript`](https://github.com/Lakehouse-Typescript/parquet-typescript/blob/main/src/io/range-file.ts) |
 
 Several core values already share useful conventions: signed 64-bit table
 values use `bigint`, SQL NULL uses `null`, and typed row APIs preserve schema
@@ -87,6 +87,16 @@ function source(bytes: Uint8Array) {
 }
 ```
 
+Each reader accepts a `Uint8Array`, an `ArrayBuffer` or the `RangeSource`
+type exported by its own package. For a file on disk or in an object store,
+use one of these adapters and pass it directly to the reader.
+
+| Storage | Source | Lifetime |
+| --- | --- | --- |
+| `iceberg-typescript/storage` | `await openRangeSource(localFileIO, path)` | The caller owns the FileIO. Keep the location stable while reading. |
+| `hadoop-typescript/common/fs` | `input.asRangeSource()` | Keep `input` open. The sequential cursor stays in place. |
+| `s3-typescript/storage` | `await openRangeSource(store, { bucket, key })` | The source pins a snapshot. Use `await using` or `await source.close()`. |
+
 Pass `source(bytes)` and `{ signal }` to the reader for your file.
 
 | Format | Package | Reader | Result |
@@ -109,9 +119,53 @@ for await (const row of namedRows(result)) {
 }
 ```
 
-Use the same loop with `await session.query(sql)` for collected results.
-Each package owns its types and execution. An application can adopt one
-reader or one SQL engine at a time.
+Use the same loop with `await session.query(sql)` for collected results or
+`await session.streamBatches(sql)` for column batches. Pass `{ signal }`
+to both the query and `namedRows` to stop between rows inside a batch.
+
+### From SQL batches to Parquet
+
+This example keeps each 64-bit order ID exact through the write and read.
+The example collects two rows for the synchronous writer. Larger pipelines
+can process one bounded batch at a time.
+
+```js
+import { SqlSession, namedRows } from 'spark-sql'
+import { streamParquet, writeParquet } from 'parquet-typescript'
+
+const session = new SqlSession()
+const result = await session.streamBatches(
+  'SELECT CAST(9007199254740993 AS BIGINT) AS id UNION ALL SELECT CAST(7 AS BIGINT)',
+)
+const rows = await Array.fromAsync(namedRows(result))
+const bytes = writeParquet([{ name: 'id', type: 'long', required: true }], rows)
+for await (const row of streamParquet(bytes)) console.log(row.id)
+```
+
+The [storage round trip](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/scripts/check-storage-roundtrip.mjs)
+runs both SQL engines, reads Arrow, Avro and Parquet through all three adapters,
+and checks the final Iceberg rows.
+
+### Handle a known failure
+
+Import a guard alongside its public class or from the package's `/errors`
+entry point. A guard checks the class. Optional values narrow the package's
+own code, SQLSTATE or HTTP status.
+
+```ts
+import { isSqlError } from 'iceberg-sql/errors'
+
+function describe(error: unknown) {
+  if (isSqlError(error, 'TABLE_NOT_FOUND', 'CATALOG_NOT_FOUND')) {
+    return error.sqlCode
+  }
+  throw error
+}
+```
+
+Use the guard from the package that raised the error. For values that cross
+a worker or bundle boundary, use a code reader such as `getSqlErrorCode`
+when available.
 
 ## Target storage, errors, and streaming conventions
 

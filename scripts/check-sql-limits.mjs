@@ -53,12 +53,17 @@ for (const method of ['query', 'stream', 'streamBatches']) {
 }
 console.log('PASS', name, 'empty results, cancellation, early return and session reuse');
 
-for (const method of ['query', 'stream']) {
+for (const method of ['query', 'stream', 'streamBatches']) {
   const session = new SqlSession();
   const result = await session[method](
     'SELECT CAST(9007199254740993 AS BIGINT) AS id, CAST(NULL AS INT) AS missing',
   );
   assert.deepEqual(await Array.fromAsync(namedRows(result)), [{ id: 9007199254740993n, missing: null }]);
+  const controller = new AbortController();
+  const rows = namedRows(await session[method](sql), { signal: controller.signal });
+  assert.deepEqual((await rows.next()).value, { id: 1 });
+  controller.abort(new Error('preview complete'));
+  await assert.rejects(rows.next(), error => error === controller.signal.reason);
   const duplicate = await session[method]('SELECT 1 AS id, 2 AS id');
   await assert.rejects(Array.fromAsync(namedRows(duplicate)), { sqlCode: 'AMBIGUOUS_COLUMN' });
 }

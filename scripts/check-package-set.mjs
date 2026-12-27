@@ -65,9 +65,20 @@ function check(dependencies) {
         'await import(process.argv[1]); process.exit(0)', name]);
     }
     if (strictApi) {
+      const catalogs = names.filter(name => name.endsWith('/errors'));
+      if (catalogs.length) {
+        copyFileSync(new URL('./check-error-guards.mjs', import.meta.url), join(cwd, 'guards.mjs'));
+        run(process.execPath, ['guards.mjs', ...catalogs], 'inherit');
+      }
       if (['arrow-typescript', 'avro-type', 'parquet-typescript'].every(name => roots.includes(name))) {
         copyFileSync(new URL('./check-range-readers.mjs', import.meta.url), join(cwd, 'ranges.mjs'));
         run(process.execPath, ['ranges.mjs'], 'inherit');
+      }
+      const roundtrip = ['arrow-typescript', 'avro-type', 'parquet-typescript',
+        'iceberg-typescript', 'hadoop-typescript', 's3-typescript', 'iceberg-sql', 'spark-sql'];
+      if (roundtrip.every(name => roots.includes(name))) {
+        copyFileSync(new URL('./check-storage-roundtrip.mjs', import.meta.url), join(cwd, 'storage.mjs'));
+        run(process.execPath, ['storage.mjs'], 'inherit');
       }
       for (const name of ['iceberg-sql', 'spark-sql']) {
         if (!roots.includes(name)) continue;
@@ -77,6 +88,24 @@ function check(dependencies) {
     }
     if (types) {
       const cases = [];
+      if (strictApi && ['arrow-typescript', 'avro-type', 'parquet-typescript'].every(name => roots.includes(name))) {
+        cases.push(
+          'type Source = import("arrow-typescript").RangeSource & import("avro-type").RangeSource & import("parquet-typescript").RangeSource;',
+          'const accepts = (_source: Source) => {};',
+        );
+        if (roots.includes('iceberg-typescript')) cases.push(
+          'const { localFileIO, openRangeSource } = await import("iceberg-typescript/storage");',
+          'accepts(await openRangeSource(localFileIO, "file"));',
+        );
+        if (roots.includes('s3-typescript')) cases.push(
+          'declare const object: import("s3-typescript/storage").RangeSource;',
+          'accepts(object); await object.close();',
+        );
+        if (roots.includes('hadoop-typescript')) cases.push(
+          'declare const stream: import("hadoop-typescript/common/fs").FSDataInputStream;',
+          'accepts(stream.asRangeSource());',
+        );
+      }
       if (pairedPubSub) {
         cases.push(
           'declare const publisher: import("debezium").PubSubServerClient;',
