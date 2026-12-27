@@ -116,8 +116,14 @@ The Airbyte and Debezium pair installs the Google Pub/Sub SDK for the combined c
 `--strict-api` loads the named exports, checks declarations with exact
 optional properties and indexed access checks, and compiles invalid calls
 that TypeScript must reject. Each SQL package runs the same two-row fixture
-through collected results, streamed rows and streamed batches. Add
-`--individual` to exercise each archive alone before checking the combination.
+through collected results, streamed rows and streamed batches.
+
+Include `arrow-typescript`, `avro-type` and `parquet-typescript` to check the
+same range adapter with all three formats. The check round-trips the exact
+integer `9007199254740993n`, simulates a short response and verifies that
+cancellation preserves the caller’s reason even when the transport fails.
+
+Add `--individual` to exercise each archive alone before checking the combination.
 
 ## Development
 
@@ -127,4 +133,14 @@ Build and preview the documentation site from a local checkout.
 npm ci
 npm run docs:build
 npm run docs:preview
+```
+
+### Verify a candidate package
+
+The release checks distinguish a local archive from a registry build with the
+same version by comparing integrity values. They also detect older copies
+nested under another package.
+
+```sh
+node --test scripts/release-train.test.mjs
 ```

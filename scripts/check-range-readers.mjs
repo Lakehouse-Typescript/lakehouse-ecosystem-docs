@@ -21,6 +21,24 @@ const readers = [
 ];
 
 for (const [bytes, read] of readers) {
+  const controller = new AbortController();
+  const reason = new Error('preview stopped');
+  const interrupted = {
+    size: bytes.length,
+    async readRange() {
+      controller.abort(reason);
+      throw new Error('transport closed');
+    },
+  };
+  await assert.rejects(read(interrupted, { signal: controller.signal }), error => error === reason);
+  const short = {
+    size: bytes.length,
+    readRange(offset, length) {
+      return bytes.subarray(offset, offset + length - 1);
+    },
+  };
+  await assert.rejects(read(short, {}));
+
   for (const asyncRead of [false, true]) {
     const controller = new AbortController();
     const { signal } = controller;
