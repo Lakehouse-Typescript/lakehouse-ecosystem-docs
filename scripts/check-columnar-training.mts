@@ -10,11 +10,11 @@ const right = tableFromArrays({ count: [3, 4], cost: [7.5, 10] });
 const arrow = left.concat(right);
 const schema = new Schema([
   new Field('cost', DataType.Float64, true),
-  new Field('count', DataType.Int32, false),
+  new Field('count', DataType.Decimal128(8, 2), false),
 ]);
 const batch = new RecordBatch(schema, [
   Vector.from(DataType.Float64, [0, ...features.cost]),
-  Vector.from(DataType.Int32, [0, ...features.count]),
+  Vector.from(DataType.Decimal128(8, 2), [0, 100, 200, 300, 400]),
 ]).checked().slice(1).project([1, 0]);
 
 const inputs: ArrowTableInput[] = [arrow, batch];

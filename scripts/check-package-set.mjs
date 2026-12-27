@@ -81,7 +81,10 @@ function check(dependencies) {
       names,
       metadata: metadata.map(name => [name, manifests.get(name).version]),
     }));
-    run(process.execPath, ['check-imports.mjs'], 'inherit');
+    if (catalogs.length) {
+      copyFileSync(new URL('./check-error-guards.mjs', import.meta.url), join(cwd, 'check-error-guards.mjs'));
+    }
+    run(process.execPath, ['check-imports.mjs', ...catalogs], 'inherit');
     if (strictApi) {
       function fixture(file, required, optional = []) {
         if (!required.every(name => roots.includes(name))) return;
@@ -127,10 +130,6 @@ function check(dependencies) {
       fixture('check-governed-metrics.mjs', [
         'unity-catalog', 'delta-typescript', 'daft-typescript', 'duckdb-typescript', 'ossie-typescript', 'pandas-typescript',
       ]);
-      if (catalogs.length) {
-        copyFileSync(new URL('./check-error-guards.mjs', import.meta.url), join(cwd, 'guards.mjs'));
-        run(process.execPath, ['guards.mjs', ...catalogs], 'inherit');
-      }
       fixture('check-range-readers.mjs', ['arrow-typescript', 'avro-type', 'parquet-typescript']);
       fixture('check-storage-roundtrip.mjs', ['arrow-typescript', 'avro-type', 'parquet-typescript',
         'iceberg-typescript', 'hadoop-typescript', 's3-typescript', 'iceberg-sql', 'spark-sql']);

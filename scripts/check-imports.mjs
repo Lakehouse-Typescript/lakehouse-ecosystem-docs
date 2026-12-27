@@ -22,3 +22,6 @@ for (const name of names) {
     throw new Error('Failed to load ' + name, { cause });
   }
 }
+
+// Check identity in the consumer's module graph and reuse its loaded packages.
+if (process.argv.length > 2) await import('./check-error-guards.mjs');
