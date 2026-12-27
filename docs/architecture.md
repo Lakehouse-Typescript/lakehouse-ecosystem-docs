@@ -10,6 +10,7 @@ On this page
 - [Current data shapes](#current-data-shapes)
 - [Decisions for a shared data model](#decisions-for-a-shared-data-model)
 - [Target cross-package value conventions](#target-cross-package-value-conventions)
+- [Read files and query results](#read-files-and-query-results)
 - [Target storage, errors, and streaming conventions](#target-storage-errors-and-streaming-conventions)
 - [Architecture workstreams](#architecture-workstreams)
 
@@ -67,14 +68,59 @@ Adapters remain explicit about conversions that can lose precision. A schema
 adapter carries field IDs, requiredness, nested types, decimal precision and
 scale, timestamp semantics, and format-specific metadata alongside values.
 
+## Read files and query results
+
+Arrow IPC, Avro and Parquet can read from the same small object. Its size,
+offsets and lengths are safe integers in bytes. Return exactly `length` bytes
+from an absolute `offset`, either directly or in a promise. Keep those bytes
+stable while the reader uses them.
+
+```ts
+function source(bytes: Uint8Array) {
+  return {
+    size: bytes.byteLength,
+    readRange(offset: number, length: number, signal?: AbortSignal) {
+      signal?.throwIfAborted()
+      return bytes.subarray(offset, offset + length)
+    },
+  }
+}
+```
+
+Pass `source(bytes)` and `{ signal }` to the reader for your file.
+
+| Format | Package | Reader | Result |
+| --- | --- | --- | --- |
+| Arrow IPC file | `arrow-typescript` | `await openIPCFileAsync(source(bytes), { signal })` | Read batches by index with `await file.readBatch(index)`. |
+| Avro object container | `avro-type` | `streamAvro(source(bytes), { signal })` | Iterate decoded values with `for await`. |
+| Parquet | `parquet-typescript` | `streamParquet(source(bytes), { signal })` | Iterate rows with `for await`. |
+
+Both `iceberg-sql` and `spark-sql` export `namedRows`. Import it from the
+same package as your session. Give each column a unique alias. The iterator
+keeps each SQL value intact, including `bigint`, `null` and decimal values.
+
+```ts
+import { namedRows, SqlSession } from 'iceberg-sql'
+
+const session = new SqlSession()
+const result = await session.stream('SELECT CAST(9007199254740993 AS BIGINT) AS id')
+for await (const row of namedRows(result)) {
+  console.log(row.id) // 9007199254740993n
+}
+```
+
+Use the same loop with `await session.query(sql)` for collected results.
+Each package owns its types and execution. An application can adopt one
+reader or one SQL engine at a time.
+
 ## Target storage, errors, and streaming conventions
 
 Package adapters use these structural expectations at integration boundaries:
 
 | Area | Local convention |
 | --- | --- |
-| Storage | Range reads use a `bigint` offset and a byte length; writes and deletes identify one URI; listing is prefix-based. Format adapters retain format-specific commit and atomicity rules. |
-| Errors | Expose a stable string `code` and preserve the original `cause`. Retry adapters classify transient service and network failures by code or status. |
+| Storage | Format readers use safe integer byte offsets and lengths. Storage adapters using `bigint` check that each offset fits before conversion. Writes and deletes identify one URI. Listing is prefix-based. Format adapters retain format-specific commit and atomicity rules. |
+| Errors | Preserve the native error code, SQLSTATE or HTTP status and the original `cause`. Retry adapters classify transient service and network failures by code or status. |
 | Cancellation | Accept `AbortSignal` for cancellable work and propagate its reason through nested operations. |
 | Streaming | Use `AsyncIterable` for pull-based streams, with an explicit close or cancellation path for owned resources. |
 

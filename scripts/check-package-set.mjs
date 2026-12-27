@@ -65,6 +65,10 @@ function check(dependencies) {
         'await import(process.argv[1]); process.exit(0)', name]);
     }
     if (strictApi) {
+      if (['arrow-typescript', 'avro-type', 'parquet-typescript'].every(name => roots.includes(name))) {
+        copyFileSync(new URL('./check-range-readers.mjs', import.meta.url), join(cwd, 'ranges.mjs'));
+        run(process.execPath, ['ranges.mjs'], 'inherit');
+      }
       for (const name of ['iceberg-sql', 'spark-sql']) {
         if (!roots.includes(name)) continue;
         copyFileSync(new URL('./check-sql-limits.mjs', import.meta.url), join(cwd, 'sql.mjs'));

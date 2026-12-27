@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { openIPCFileAsync, tableFromArrays, tableToIPC } from 'arrow-typescript';
+import { streamAvro, writeAvro } from 'avro-type';
+import { streamParquet, writeParquet } from 'parquet-typescript';
+
+const id = 9007199254740993n;
+const arrow = tableToIPC(tableFromArrays({ id: BigInt64Array.of(id) }), 'file');
+const avro = writeAvro('long', [id]);
+const parquet = writeParquet([{ name: 'id', type: 'long', required: true }], [{ id }]);
+
+const readers = [
+  [arrow, async (source, options) => {
+    const file = await openIPCFileAsync(source, options);
+    return (await file.readBatch(0)).toArray();
+  }],
+  [avro, async (source, options) => {
+    const values = await Array.fromAsync(streamAvro(source, options));
+    return values.map(id => ({ id }));
+  }],
+  [parquet, (source, options) => Array.fromAsync(streamParquet(source, options))],
+];
+
+for (const [bytes, read] of readers) {
+  for (const asyncRead of [false, true]) {
+    const controller = new AbortController();
+    const { signal } = controller;
+    let reads = 0;
+    const source = {
+      size: bytes.byteLength,
+      readRange(offset, length, requestSignal) {
+        reads++;
+        requestSignal.throwIfAborted();
+        assert.ok(Number.isSafeInteger(offset) && offset >= 0);
+        assert.ok(Number.isSafeInteger(length) && length >= 0 && offset + length <= this.size);
+        const view = bytes.subarray(offset, offset + length);
+        return asyncRead ? Promise.resolve(view) : view;
+      },
+    };
+    assert.deepEqual(await read(source, { signal }), [{ id }]);
+    assert.ok(reads > 0);
+    const completed = reads;
+    const reason = new Error('Preview complete');
+    controller.abort(reason);
+    await assert.rejects(read(source, { signal }), error => error === reason);
+    assert.equal(reads, completed);
+  }
+}
+console.log('PASS Arrow, Avro and Parquet range reads, exact integers and cancellation');
