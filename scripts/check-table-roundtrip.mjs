@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createTable, s } from 'delta-typescript';
 import { LocalTable } from 'iceberg-typescript/table';
 import { SparkSession } from 'spark-typescript/sql';
 import { syncDeltaToIceberg } from 'xtable-typescript';
 
-const path = join(process.cwd(), 'orders');
+const directory = await mkdtemp(join(tmpdir(), 'table-roundtrip-'));
+const path = join(directory, 'orders');
 const spark = new SparkSession();
 try {
   let table = await createTable(path, s.struct({ id: s.long(), note: s.string().nullable() }));
@@ -25,5 +28,9 @@ try {
   }
   assert.equal((await syncDeltaToIceberg(path)).status, 'up-to-date');
 } finally {
-  await spark.stop();
+  try {
+    await spark.stop();
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 }
