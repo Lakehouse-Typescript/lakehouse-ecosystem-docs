@@ -9,6 +9,7 @@ Node.js 22.15.0+ · [Package map](docs/packages.md)
 | Try locally | What you’ll see |
 | --- | --- |
 | [Read Delta rows with Spark and Iceberg](docs/guides/delta-spark-iceberg.md) | Two order IDs and an up-to-date Iceberg mirror. |
+| [Share an Iceberg table across Go, TypeScript and C#](docs/guides/iceberg-local.md) | The same null and 64-bit ID in three independent readers. |
 | [Query a local PostgreSQL server](docs/guides/postgres-local.md) | A parameterized query returning `42`. |
 | [Record a job in Marquez](docs/guides/openlineage-marquez.md) | The saved job name `daily_sales`. |
 
@@ -80,7 +81,9 @@ Use the combined check alone to try a coordinated release before publishing
 its dependencies. Add `--metadata` to verify that both ES modules and CommonJS
 can read each installed version from `<package>/package.json`. The strict API
 check discovers published `/errors` entry points and compares their classes
-with the package roots.
+with the package roots. Each command has a ten-minute time limit by default.
+For a large local release set, `--timeout-ms 1800000` gives each command
+up to thirty minutes.
 
 Include `delta-typescript`, `spark-typescript`, `spark-sql`, `xtable-typescript`,
 and `iceberg-typescript` to write Delta rows, read them with Spark, and check

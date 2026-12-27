@@ -9,7 +9,8 @@ Packages are organized by the work they handle. Follow the links to the package
 reference for API details and standalone examples.
 
 For a first run, choose a package and follow its README setup. For a second
-step, try [Delta with Spark and Iceberg](/guides/delta-spark-iceberg),
+step, try [a shared Iceberg table in Go, TypeScript and C#](/guides/iceberg-local),
+[Delta with Spark and Iceberg](/guides/delta-spark-iceberg),
 [PostgreSQL with a wire client](/guides/postgres-local), or
 [OpenLineage with Marquez](/guides/openlineage-marquez).
 

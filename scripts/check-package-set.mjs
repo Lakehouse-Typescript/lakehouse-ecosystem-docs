@@ -10,11 +10,16 @@ const { values, positionals } = parseArgs({
     metadata: { type: 'boolean' },
     types: { type: 'boolean' },
     'strict-api': { type: 'boolean' },
+    'timeout-ms': { type: 'string', default: '600000' },
     entry: { type: 'string', multiple: true, default: [] },
   },
   allowPositionals: true,
 });
 if (!positionals.length) throw new Error('Pass one or more npm package tarballs');
+const timeout = Number(values['timeout-ms']);
+if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2_147_483_647) {
+  throw new RangeError('Use an integer from 1 to 2147483647 for --timeout-ms');
+}
 const archives = new Map();
 const manifests = new Map();
 for (const file of positionals) {
@@ -53,7 +58,7 @@ function check(dependencies) {
   const metadata = roots.filter(name => values.metadata ||
     (strictApi && manifests.get(name).exports?.['./package.json']));
   const run = (command, args, stdout = 'ignore') => execFileSync(command, args, {
-    cwd, stdio: ['ignore', stdout, 'inherit'], timeout: 600_000,
+    cwd, stdio: ['ignore', stdout, 'inherit'], timeout,
   });
   const npm = (...args) => process.env.npm_execpath
     ? run(process.execPath, [process.env.npm_execpath, ...args])
