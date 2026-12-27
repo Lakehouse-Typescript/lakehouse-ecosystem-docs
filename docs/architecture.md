@@ -61,7 +61,7 @@ Adapters follow these conventions when moving values between packages:
 | Large integers | `bigint`. | Convert to `number` only when the target range is safe and the caller chooses that conversion. |
 | Decimals | Exact coefficient (`bigint`) plus scale. | Preserve precision and scale; use decimal strings for JSON transport. |
 | Timestamps | Integer epoch value plus explicit unit (`ms`, `us`, or `ns`). | Keep timestamp versus timestamptz semantics and timezone metadata in the schema adapter. |
-| Nulls | JavaScript `null`. | Use `undefined` for an omitted optional property, not for SQL or table NULL. |
+| Nulls | JavaScript `null`. | Represent SQL and table NULL with `null`. Reserve `undefined` for omitted optional properties. |
 | Columnar data | Apache Arrow `Schema` and `RecordBatch`. | Convert to row objects only at row-oriented API boundaries. |
 
 Adapters remain explicit about conversions that can lose precision. A schema
@@ -93,6 +93,7 @@ use one of these adapters and pass it directly to the reader.
 
 | Storage | Source | Lifetime |
 | --- | --- | --- |
+| `opendal-typescript` | `await operator.openRangeSource(path)` | Keep the operator open and the file stable. Versioned stores can pin a version. |
 | `iceberg-typescript/storage` | `await openRangeSource(localFileIO, path)` | The caller owns the FileIO. Keep the location stable while reading. |
 | `hadoop-typescript/common/fs` | `input.asRangeSource()` | Keep `input` open. The sequential cursor stays in place. |
 | `s3-typescript/storage` | `await openRangeSource(store, { bucket, key })` | The source pins a snapshot. Use `await using` or `await source.close()`. |
@@ -104,6 +105,10 @@ Pass `source(bytes)` and `{ signal }` to the reader for your file.
 | Arrow IPC file | `arrow-typescript` | `await openIPCFileAsync(source(bytes), { signal })` | Read batches by index with `await file.readBatch(index)`. |
 | Avro object container | `avro-type` | `streamAvro(source(bytes), { signal })` | Iterate decoded values with `for await`. |
 | Parquet | `parquet-typescript` | `streamParquet(source(bytes), { signal })` | Iterate rows with `for await`. |
+
+[Connect independent packages](/guides/independent-packages) shows how Beam, Daft
+and Deequ read Parquet through the same source, and how pandas and Daft use
+the ordered columns returned by a SQL query.
 
 Both `iceberg-sql` and `spark-sql` export `namedRows`. Import it from the
 same package as your session. Give each column a unique alias. The iterator

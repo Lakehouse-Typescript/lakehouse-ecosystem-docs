@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 const { values, positionals } = parseArgs({
   options: {
     individual: { type: 'boolean' },
+    metadata: { type: 'boolean' },
     types: { type: 'boolean' },
     'strict-api': { type: 'boolean' },
     entry: { type: 'string', multiple: true, default: [] },
@@ -15,11 +16,14 @@ const { values, positionals } = parseArgs({
 });
 if (!positionals.length) throw new Error('Pass one or more npm package tarballs');
 const archives = new Map();
+const manifests = new Map();
 for (const file of positionals) {
   const path = resolve(file);
-  const { name } = JSON.parse(execFileSync('tar', ['-xOzf', path, 'package/package.json']));
+  const manifest = JSON.parse(execFileSync('tar', ['-xOzf', path, 'package/package.json']));
+  const { name } = manifest;
   if (!name || archives.has(name)) throw new Error(`Missing or duplicate package name in ${file}`);
   archives.set(name, 'file:' + path);
+  manifests.set(name, manifest);
 }
 
 const strictApi = values['strict-api'];
@@ -35,7 +39,19 @@ for (const entry of entries) {
 function check(dependencies) {
   const cwd = mkdtempSync(join(tmpdir(), 'lakehouse-consumer-'));
   const roots = Object.keys(dependencies);
-  const names = [...roots, ...entries.filter(entry => roots.some(name => entry.startsWith(name + '/')))];
+  const typedFixtures = [];
+  const engines = [
+    ['duckdb-typescript', 'DuckDB'], ['doris-typescript', 'Doris'], ['greptime-typescript', 'Greptime'],
+    ['iceberg-sql', 'SqlSession'], ['spark-sql', 'SqlSession'],
+  ].filter(([name]) => roots.includes(name));
+  const frames = ['pandas-typescript', 'daft-typescript'].filter(name => roots.includes(name));
+  const requested = entries.filter(entry => roots.some(name => entry.startsWith(name + '/')));
+  const catalogs = strictApi
+    ? roots.filter(name => manifests.get(name).exports?.['./errors']).map(name => name + '/errors')
+    : [];
+  const names = [...new Set([...roots, ...requested, ...catalogs])];
+  const metadata = roots.filter(name => values.metadata ||
+    (strictApi && manifests.get(name).exports?.['./package.json']));
   const run = (command, args, stdout = 'ignore') => execFileSync(command, args, {
     cwd, stdio: ['ignore', stdout, 'inherit'], timeout: 600_000,
   });
@@ -60,26 +76,63 @@ function check(dependencies) {
         throw new Error(`Found a second copy of ${name} at ${path}`);
       }
     }
-    for (const name of names) {
-      run(process.execPath, ['--input-type=module', '-e',
-        'await import(process.argv[1]); process.exit(0)', name]);
-    }
+    copyFileSync(new URL('./check-imports.mjs', import.meta.url), join(cwd, 'check-imports.mjs'));
+    writeFileSync(join(cwd, 'imports.json'), JSON.stringify({
+      names,
+      metadata: metadata.map(name => [name, manifests.get(name).version]),
+    }));
+    run(process.execPath, ['check-imports.mjs'], 'inherit');
     if (strictApi) {
-      const catalogs = names.filter(name => name.endsWith('/errors'));
+      function fixture(file, required, optional = []) {
+        if (!required.every(name => roots.includes(name))) return;
+        copyFileSync(new URL(file, import.meta.url), join(cwd, file));
+        const flags = [];
+        if (file.endsWith('.mts')) {
+          typedFixtures.push(file);
+          flags.push('--experimental-strip-types');
+        }
+        run(process.execPath, [...flags, file, ...optional.filter(name => roots.includes(name))], 'inherit');
+      }
+      fixture('check-model-clients.mjs', [
+        'ollama-typescript', 'litellm-typescript', 'langchain-typescript', 'vllm-typescript',
+      ]);
+      fixture('check-media-pipeline.mjs', [
+        'blender-typescript', 'skia-typescript', 'opencv-typescript', 'imagemagick-typescript', 'ffmpeg-typescript',
+      ], ['cad-typescript']);
+      fixture('check-data-quality.mjs', [
+        'luovell-typescript', 'ray-typescript', 'optima-typescript', 'deequ-typescript',
+      ]);
+      fixture('check-mysql-redis.mjs', [
+        'mysql-database-typescript', 'mysql-protocol', 'redis-platform',
+      ]);
+      fixture('check-columnar-training.mts', [
+        'arrow-typescript', 'datafusion-typescript', 'xgboost-typescript', 'datasketches',
+      ]);
+      fixture('check-numeric-pipeline.mts', [
+        'sympy-typescript', 'numpy-typescript', 'scipy-typescript',
+        'pytorch-typescript', 'pandas-typescript', 'sklearn-typescript',
+      ]);
+      fixture('check-opendal.mjs', ['opendal-typescript', 'parquet-typescript'],
+        ['arrow-typescript', 'avro-type', 'beam-typescript', 'daft-typescript', 'deequ-typescript']);
+      if (engines.length && frames.length) {
+        fixture('check-query-frames.mjs', [], [...engines.map(([name]) => name), ...frames, 'sqlglot-typescript']);
+      }
+      fixture('check-processing.mjs', [
+        'lakeflow-typescript', 'beam-typescript', 'daft-typescript', 'camel-typescript', 'chronon-typescript',
+      ]);
+      fixture('check-shared-changes.mjs', [
+        'delta-typescript', 'opensharing-typescript', 'lakeflow-typescript', 'iceberg-typescript',
+      ]);
+      fixture('check-governed-metrics.mjs', [
+        'unity-catalog', 'delta-typescript', 'daft-typescript', 'duckdb-typescript', 'ossie-typescript', 'pandas-typescript',
+      ]);
       if (catalogs.length) {
         copyFileSync(new URL('./check-error-guards.mjs', import.meta.url), join(cwd, 'guards.mjs'));
         run(process.execPath, ['guards.mjs', ...catalogs], 'inherit');
       }
-      if (['arrow-typescript', 'avro-type', 'parquet-typescript'].every(name => roots.includes(name))) {
-        copyFileSync(new URL('./check-range-readers.mjs', import.meta.url), join(cwd, 'ranges.mjs'));
-        run(process.execPath, ['ranges.mjs'], 'inherit');
-      }
-      const roundtrip = ['arrow-typescript', 'avro-type', 'parquet-typescript',
-        'iceberg-typescript', 'hadoop-typescript', 's3-typescript', 'iceberg-sql', 'spark-sql'];
-      if (roundtrip.every(name => roots.includes(name))) {
-        copyFileSync(new URL('./check-storage-roundtrip.mjs', import.meta.url), join(cwd, 'storage.mjs'));
-        run(process.execPath, ['storage.mjs'], 'inherit');
-      }
+      fixture('check-range-readers.mjs', ['arrow-typescript', 'avro-type', 'parquet-typescript']);
+      fixture('check-storage-roundtrip.mjs', ['arrow-typescript', 'avro-type', 'parquet-typescript',
+        'iceberg-typescript', 'hadoop-typescript', 's3-typescript', 'iceberg-sql', 'spark-sql']);
       for (const name of ['iceberg-sql', 'spark-sql']) {
         if (!roots.includes(name)) continue;
         copyFileSync(new URL('./check-sql-limits.mjs', import.meta.url), join(cwd, 'sql.mjs'));
@@ -88,11 +141,60 @@ function check(dependencies) {
     }
     if (types) {
       const cases = [];
+      if (strictApi && roots.includes('opendal-typescript')) {
+        cases.push(
+          'declare const storage: import("opendal-typescript").Operator;',
+          'const file = await storage.openRangeSource("orders.parquet");',
+          '// @ts-expect-error Readers use safe integer byte offsets.',
+          'await file.readRange(0n, 1);',
+        );
+        if (roots.includes('daft-typescript')) cases.push('await (await import("daft-typescript")).readParquet(file).collect();');
+        if (roots.includes('deequ-typescript')) cases.push('await (await import("deequ-typescript")).fromParquet(file);');
+        if (roots.includes('beam-typescript') && roots.includes('parquet-typescript')) {
+          cases.push('(await import("beam-typescript/parquet")).readParquet(file);');
+        }
+      }
+      if (strictApi && roots.includes('opensharing-typescript') && roots.includes('lakeflow-typescript')) {
+        cases.push(
+          'declare const client: import("opensharing-typescript/client").SharingClient;',
+          'const { sharedDeltaChanges } = await import("lakeflow-typescript/sharing");',
+          'const table = { share: "shop", schema: "sales", name: "orders" };',
+          'const feed = sharedDeltaChanges(client, table, { keys: ["id"], start: 0n, maxCommits: 1 });',
+          'const version: bigint = (await feed.read(undefined)).cursor.version;',
+          '// @ts-expect-error Starting versions use the same bigint type as local Delta cursors.',
+          'sharedDeltaChanges(client, table, { keys: ["id"], start: 1 });',
+        );
+      }
+      if (strictApi && ['lakeflow-typescript', 'beam-typescript', 'chronon-typescript', 'daft-typescript'].every(name => roots.includes(name))) {
+        cases.push(
+          'const lakeflow = await import("lakeflow-typescript");',
+          'const job = new lakeflow.Pipeline("shop");',
+          'const orders = job.connect("orders", lakeflow.fromRows([{ id: 1n }]));',
+          'const beam = new (await import("beam-typescript")).Pipeline();',
+          'const records: AsyncIterable<{ id: bigint }> = beam.from(() => job.rows(orders));',
+          'const frame = (await import("daft-typescript")).fromSource(() => records);',
+          'declare const store: import("chronon-typescript").FeatureStore;',
+          'await (await import("chronon-typescript/integrations")).ingestRows(store, "orders", frame);',
+        );
+      }
+      if (strictApi && frames.length) {
+        for (const [name, engine] of engines) {
+          const db = name.replaceAll('-', '_');
+          cases.push(`declare const ${db}: import("${name}").${engine};`);
+          for (const frame of frames) {
+            cases.push(`(await import("${frame}")).fromQueryResult(await ${db}.query("SELECT 1 AS id"));`);
+          }
+          if (engine === 'SqlSession' && frames.includes('daft-typescript')) cases.push(
+            `(await import("daft-typescript")).fromQueryStream(options => ${db}.stream("SELECT 1 AS id", options));`,
+          );
+        }
+      }
       if (strictApi && ['arrow-typescript', 'avro-type', 'parquet-typescript'].every(name => roots.includes(name))) {
         cases.push(
           'type Source = import("arrow-typescript").RangeSource & import("avro-type").RangeSource & import("parquet-typescript").RangeSource;',
           'const accepts = (_source: Source) => {};',
         );
+        if (roots.includes('opendal-typescript')) cases.push('accepts(file);');
         if (roots.includes('iceberg-typescript')) cases.push(
           'const { localFileIO, openRangeSource } = await import("iceberg-typescript/storage");',
           'accepts(await openRangeSource(localFileIO, "file"));',
@@ -130,12 +232,14 @@ function check(dependencies) {
           'const invalid: import("flink-typescript").KafkaProducerClient = { connect() {}, disconnect() {}, send() {} };',
         );
       }
-      writeFileSync(join(cwd, 'consumer.mts'), names.map((name, i) =>
-        `import * as pkg${i} from ${JSON.stringify(name)}; void pkg${i};`).concat(cases).join('\n'));
+      const imports = names.map((name, i) => name.endsWith('.json')
+        ? `import pkg${i} from ${JSON.stringify(name)} with { type: "json" }; void pkg${i};`
+        : `import * as pkg${i} from ${JSON.stringify(name)}; void pkg${i};`);
+      writeFileSync(join(cwd, 'consumer.mts'), [...imports, ...cases].join('\n'));
       run(process.execPath, [
         join(cwd, 'node_modules/typescript/bin/tsc'), '--noEmit', '--strict',
         ...(strictApi ? ['--exactOptionalPropertyTypes', '--noUncheckedIndexedAccess', '--skipLibCheck', 'false'] : []),
-        '--module', 'nodenext', '--target', 'es2023', '--types', 'node', 'consumer.mts',
+        '--module', 'nodenext', '--resolveJsonModule', '--target', 'es2023', '--types', 'node', 'consumer.mts', ...typedFixtures,
       ], 'inherit');
     }
     if (['spark-typescript', 'spark-sql', 'delta-typescript', 'xtable-typescript',

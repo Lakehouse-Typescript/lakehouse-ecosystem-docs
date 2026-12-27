@@ -19,7 +19,10 @@ test('packs isolated copies and leaves sibling worktrees untouched', { timeout: 
   for (const name of packages) {
     const directory = join(source, name);
     await mkdir(join(directory, 'node_modules'), { recursive: true });
-    const manifest = { name, version: '1.0.0', scripts: { prepack: 'node build.mjs' } };
+    const manifest = {
+      name, version: '1.0.0', scripts: { prepack: 'node build.mjs' },
+      exports: { '.': './index.mjs', './package.json': './package.json' },
+    };
     await Promise.all([
       writeFile(join(directory, 'package.json'), JSON.stringify(manifest)),
       writeFile(join(directory, 'package-lock.json'), JSON.stringify({
@@ -27,6 +30,7 @@ test('packs isolated copies and leaves sibling worktrees untouched', { timeout: 
         packages: { '': { name, version: '1.0.0' } },
       })),
       writeFile(join(directory, 'README.md'), `# ${name}\n`),
+      writeFile(join(directory, 'index.mjs'), 'export const ready = true;\n'),
       writeFile(join(directory, 'build.mjs'), "import { writeFileSync } from 'node:fs'; writeFileSync('built.txt', 'built');\n"),
       writeFile(join(directory, '.env'), 'LOCAL_ONLY=example\n'),
       writeFile(join(directory, 'node_modules', 'keep'), 'keep'),
@@ -46,4 +50,9 @@ test('packs isolated copies and leaves sibling worktrees untouched', { timeout: 
     assert.doesNotMatch(stdout, /package\/\.env/u);
   }
   await assert.rejects(execute(process.execPath, [pack, source, output], { env }), /must be empty/u);
+  const checker = fileURLToPath(new URL('./check-package-set.mjs', import.meta.url));
+  const { stdout } = await execute(process.execPath, [
+    checker, '--entry', 'iceberg-typescript/package.json', join(output, 'iceberg-typescript-1.0.0.tgz'),
+  ], { env });
+  assert.match(stdout, /PASS iceberg-typescript, iceberg-typescript\/package\.json/u);
 });

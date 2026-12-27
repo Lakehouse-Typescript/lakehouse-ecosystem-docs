@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
-import { packages } from './release-train.mjs';
+import { candidateDependencies, packages } from './release-train.mjs';
 
 const [sourceArgument, outputArgument] = process.argv.slice(2);
 if (!sourceArgument || !outputArgument) {
@@ -45,11 +45,13 @@ try {
     const manifest = JSON.parse(await readFile(join(cwd, 'package.json'), 'utf8'));
     if (manifest.name !== name) throw new Error(`Unexpected package in ${cwd}`);
     console.log(`Packing ${name}@${manifest.version}`);
+    const dependencies = candidateDependencies(manifest);
+    for (const dependency of dependencies) {
+      if (!Object.hasOwn(archives, dependency)) {
+        throw new Error(`Pack ${dependency} before ${name} in the release order`);
+      }
+    }
     await npm(['ci', '--no-audit', '--no-fund'], cwd);
-    const dependencies = name === 'iceberg-catalog' || name === 'lakehouse-mcp'
-      ? ['iceberg-typescript', 'iceberg-sql']
-      : name === 'iceberg-sql' || name === 'lakehouse-kafka' || name === 'tableflow'
-        ? ['iceberg-typescript'] : [];
     if (dependencies.length) {
       await npm([
         'install', '--no-save', '--package-lock=false', '--ignore-scripts',

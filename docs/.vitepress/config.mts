@@ -23,6 +23,7 @@ export default defineConfig({
       {
         text: 'Local examples',
         items: [
+          { text: 'Connect independent packages', link: '/guides/independent-packages' },
           { text: 'Read Delta rows with Spark and Iceberg', link: '/guides/delta-spark-iceberg' },
           { text: 'Query a local PostgreSQL server', link: '/guides/postgres-local' },
           { text: 'Record a job in Marquez', link: '/guides/openlineage-marquez' },

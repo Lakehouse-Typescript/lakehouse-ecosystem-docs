@@ -4,8 +4,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
-  documentedInstall, latestInstall, readmeInstalls, verifyLatestSiblings,
+  candidateDependencies, documentedInstall, latestInstall, readmeInstalls, verifyLatestSiblings,
 } from './release-train.mjs';
+
+test('selects each declared candidate once in build order', () => {
+  assert.deepEqual(candidateDependencies({
+    dependencies: { 'iceberg-sql': '>=0.7.0', 'avro-type': '>=0.1.0' },
+    devDependencies: { 'iceberg-typescript': '>=0.8.0' },
+    peerDependencies: { 'iceberg-typescript': '>=0.8.0', 'lakehouse-kafka': '*' },
+    optionalDependencies: { 'iceberg-catalog': '*' },
+  }), ['iceberg-typescript', 'iceberg-sql', 'iceberg-catalog', 'lakehouse-kafka']);
+  assert.deepEqual(candidateDependencies({ name: 'tableflow' }), []);
+});
 
 test('finds README commands in code blocks and tables', () => {
   const examples = readmeInstalls([

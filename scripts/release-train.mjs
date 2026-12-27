@@ -10,6 +10,16 @@ export const siblings = new Set([
   ...packages, 'avro-type', 'delta-typescript', 'kafka-platform',
 ]);
 
+export function candidateDependencies(manifest) {
+  const declared = new Set([
+    ...Object.keys(manifest.dependencies ?? {}),
+    ...Object.keys(manifest.devDependencies ?? {}),
+    ...Object.keys(manifest.peerDependencies ?? {}),
+    ...Object.keys(manifest.optionalDependencies ?? {}),
+  ]);
+  return packages.filter(name => declared.has(name));
+}
+
 export function readmeInstalls(readme) {
   const examples = [];
   for (const [index, line] of readme.split(/\r?\n/u).entries()) {

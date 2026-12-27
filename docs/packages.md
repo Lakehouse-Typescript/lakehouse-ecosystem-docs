@@ -15,11 +15,28 @@ step, try [Delta with Spark and Iceberg](/guides/delta-spark-iceberg),
 
 ## Install a package
 
-Run `npm install <package>` with the package name in the tables below.
+Use `npm install <package>` for a published library. For a checkout, follow
+the [local build steps](/guides/independent-packages#try-local-builds) to
+install the archive produced by `npm pack`.
 For [Argo CD](https://github.com/Lakehouse-Typescript/argocd#try-it), follow
 the source setup. The [Snowflake dashboard](https://github.com/Lakehouse-Typescript/snowflake-analytics#local-dashboard)
 and [Ray sample workloads](https://github.com/Lakehouse-Typescript/ray-typescript#run-the-examples)
 also use a checkout. Their libraries and CLIs install directly from npm.
+
+## Local package combinations
+
+Use [local archives](/guides/independent-packages) for the following workflows.
+Each checkout builds its own package. Select the libraries used by your application.
+
+| Task | Packages |
+| --- | --- |
+| Open a Parquet file and work with selected rows | `opendal-typescript`, `parquet-typescript`, `beam-typescript`, `daft-typescript`, `deequ-typescript` |
+| Turn a query result into a dataframe | `pandas-typescript` or `daft-typescript` with `duckdb-typescript`, `doris-typescript`, `greptime-typescript`, `iceberg-sql` or `spark-sql` |
+| Translate PostgreSQL expressions for another engine | `sqlglot-typescript` |
+| Follow a shared Delta change feed | `opensharing-typescript`, `lakeflow-typescript` |
+| Route events and compute features | `camel-typescript`, `chronon-typescript` |
+| Query governed business metrics | `unity-catalog`, `delta-typescript`, `ossie-typescript`, `duckdb-typescript` |
+| [Calculate unit prices](/guides/independent-packages#calculate-unit-prices) | Start with `scipy-typescript`. Add `sympy-typescript`, `numpy-typescript`, `pytorch-typescript`, `pandas-typescript` and `sklearn-typescript` for the complete example. |
 
 ## Streaming and orchestration
 

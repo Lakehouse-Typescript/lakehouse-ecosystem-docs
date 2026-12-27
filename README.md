@@ -4,7 +4,7 @@ Build TypeScript data pipelines with Kafka, Apache Iceberg, Delta Lake, and Spar
 
 Node.js 22.15.0+ · [Package map](docs/packages.md)
 
-[Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guides](#guides) · [Development](#development)
+[Quick start](#quick-start) · [Local packages](#test-local-packages-together) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guides](#guides) · [Development](#development)
 
 | Try locally | What you’ll see |
 | --- | --- |
@@ -61,6 +61,10 @@ The report also covers packing and checking coordinated local candidates.
 
 ## Test local packages together
 
+[Connect independent packages](docs/guides/independent-packages.md) walks through
+Parquet range reads, SQL dataframes, row streams and checkpointed change feeds.
+The local `--strict-api` check selects workflows from the archives you supply.
+
 Place one tarball per package in a `candidates` directory. Use trusted builds
 since npm runs their install scripts. From this repository, run
 
@@ -73,7 +77,10 @@ published dependencies. The combined check installs all candidates together,
 checks strict peers, loads every package, and flags duplicate copies.
 `--types` also compiles the imports with strict TypeScript and Node types.
 Use the combined check alone to try a coordinated release before publishing
-its dependencies.
+its dependencies. Add `--metadata` to verify that both ES modules and CommonJS
+can read each installed version from `<package>/package.json`. The strict API
+check discovers published `/errors` entry points and compares their classes
+with the package roots.
 
 Include `delta-typescript`, `spark-typescript`, `spark-sql`, `xtable-typescript`,
 and `iceberg-typescript` to write Delta rows, read them with Spark, and check
@@ -108,6 +115,7 @@ consumer when the provider is required.
 ```sh
 node scripts/check-package-set.mjs --strict-api --individual ./airbyte-typescript-*.tgz ./debezium-*.tgz
 node scripts/check-package-set.mjs --strict-api --entry debezium/server ./debezium-*.tgz ./flink-typescript-*.tgz
+node scripts/check-package-set.mjs --types --entry iceberg-typescript/package.json ./iceberg-typescript-*.tgz
 node scripts/check-package-set.mjs --strict-api --individual ./iceberg-sql-*.tgz ./spark-sql-*.tgz
 ```
 
@@ -126,6 +134,27 @@ cancellation preserves the caller’s reason even when the transport fails.
 Add `--individual` to exercise each archive alone before checking the combination.
 
 ## Development
+
+### Solve a pricing problem across six packages
+
+The [pricing example](scripts/check-numeric-pipeline.mts) starts with two
+bundles of tea and coffee. SymPy evaluates the quantities, NumPy reverses the
+rows, and SciPy solves for the unit prices using totals from a PyTorch tensor.
+The prices are `3` and `5`. A pandas frame supplies the observations to a
+nearest-neighbor model, which estimates `12` for the midpoint.
+
+With these six checkouts beside this repository, run the example and check
+its TypeScript types from here.
+
+```sh
+archives=$(mktemp -d)
+for library in sympy numpy scipy pytorch pandas sklearn; do
+  (cd "../$library-typescript" && npm ci && npm pack --pack-destination "$archives") || exit 1
+done
+npm run check:packages -- --strict-api "$archives"/*.tgz
+```
+
+### Preview the site
 
 Build and preview the documentation site from a local checkout.
 

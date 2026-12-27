@@ -59,6 +59,10 @@ for (const method of ['query', 'stream', 'streamBatches']) {
     'SELECT CAST(9007199254740993 AS BIGINT) AS id, CAST(NULL AS INT) AS missing',
   );
   assert.deepEqual(await Array.fromAsync(namedRows(result)), [{ id: 9007199254740993n, missing: null }]);
+  const projection = await session[method]('SELECT 7 AS id, 8 AS unused, NULL AS note');
+  const selected = await Array.fromAsync(namedRows(projection, { columns: ['note', 'id'] }));
+  assert.deepEqual(selected, [{ note: null, id: 7 }]);
+  assert.deepEqual(Object.keys(selected[0]), ['note', 'id']);
   const controller = new AbortController();
   const rows = namedRows(await session[method](sql), { signal: controller.signal });
   assert.deepEqual((await rows.next()).value, { id: 1 });
