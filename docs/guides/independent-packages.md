@@ -18,6 +18,7 @@ install, build and release. The examples use public imports from local npm archi
 | [Calculate unit prices](#calculate-unit-prices) | `sympy-typescript`, `numpy-typescript`, `scipy-typescript`, `pytorch-typescript`, `pandas-typescript`, `sklearn-typescript` |
 | [Train on columns](#train-on-columns) | `arrow-typescript`, `datafusion-typescript`, `xgboost-typescript`, `datasketches` |
 | [Check CSV data](#check-csv-data) | `luovell-typescript`, `ray-typescript`, `optima-typescript`, `deequ-typescript` |
+| [Keep 64-bit identifiers](#keep-64-bit-identifiers) | `arrow-typescript`, `avro-type`, `buffers-protocol` |
 | [Cache database rows](#cache-database-rows) | `mysql-database-typescript`, `mysql-protocol`, `redis-platform` |
 | [Stream a chat response](#stream-a-chat-response) | `ollama-typescript`, `langchain-typescript`, `litellm-typescript`, `vllm-typescript` |
 | [Exchange RGBA frames](#exchange-rgba-frames) | `blender-typescript`, `skia-typescript`, `opencv-typescript`, `imagemagick-typescript`, `ffmpeg-typescript`. Add `cad-typescript` to start with a solid part. |
@@ -67,6 +68,12 @@ in their logical order, so the unit prices stay the same.
 The checker also puts the two bundles in a pandas frame and trains a
 two-neighbor regressor. Halfway between the bundles, the model predicts
 12. You can check the result directly with `1.5 * tea + 1.5 * coffee`.
+
+## Keep 64-bit identifiers
+
+The example slices an Arrow IPC table and sends the selected values through
+an Avro array of longs and a Protobuf repeated int64 field. It checks both
+signed 64-bit limits and `9007199254740993n` after each decoding step.
 
 ## Check CSV data
 

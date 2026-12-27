@@ -99,6 +99,7 @@ function check(dependencies) {
       fixture('check-media-pipeline.mjs', [
         'blender-typescript', 'skia-typescript', 'opencv-typescript', 'imagemagick-typescript', 'ffmpeg-typescript',
       ], ['cad-typescript']);
+      fixture('check-integer-codecs.mjs', ['arrow-typescript', 'avro-type', 'buffers-protocol']);
       fixture('check-data-quality.mjs', [
         'luovell-typescript', 'ray-typescript', 'optima-typescript', 'deequ-typescript',
       ]);
