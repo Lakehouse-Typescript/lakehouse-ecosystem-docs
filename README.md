@@ -33,6 +33,13 @@ It starts a temporary server on a free port, binds `41` as a query parameter,
 and prints `42`. The script closes the client and server and removes the
 temporary database, so you can repeat it in the same directory.
 
+### Verify a table across engines
+
+Run the [Delta, Spark and Iceberg guide](docs/guides/delta-spark-iceberg.md)
+to check one write through two readers. Spark filters the orders by region.
+The Iceberg scan selects the ID column for both orders. Repeat the sync on
+the same Delta version to check that the mirror is already current.
+
 ## Guides
 
 Start with the [task index](docs/tasks.md), [package map](docs/packages.md),

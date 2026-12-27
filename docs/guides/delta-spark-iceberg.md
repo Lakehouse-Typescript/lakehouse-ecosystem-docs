@@ -47,7 +47,7 @@ try {
   const sync = await syncDeltaToIceberg(path);
   const mirror = await LocalTable.open(join(path, '_iceberg'));
   const ids = [];
-  for await (const row of mirror.scan()) ids.push(row.id);
+  for await (const row of mirror.scan({ columns: ['id'] })) ids.push(row.id);
   console.log(sync.status, ids.sort());
   console.log((await syncDeltaToIceberg(path)).status);
 } finally {
