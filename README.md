@@ -22,7 +22,16 @@ npm ci
 npm run docs:dev
 ```
 
-Open the local URL printed by VitePress.
+Open the local URL printed by VitePress. Local search includes the guides
+and package reference. To check links and render the static site in one
+pass, run `npm run docs:build`. Preview that build with `npm run docs:preview`.
+
+### Check a data path
+
+For a first round trip, use the [PostgreSQL guide](docs/guides/postgres-local.md).
+It starts a temporary server on a free port, binds `41` as a query parameter,
+and prints `42`. The script closes the client and server and removes the
+temporary database, so you can repeat it in the same directory.
 
 ## Guides
 
