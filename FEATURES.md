@@ -17,4 +17,4 @@
 - Install local package archives together and compare the results with expected output.
 - Exercise public TypeScript imports and SQL session behavior across related packages.
 
-[Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Test local packages together](README.md#test-local-packages-together) · [Check a public API before release](README.md#check-a-public-api-before-release)
+[Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Test local packages together](GUIDE.md#test-local-packages-together) · [Check a public API before release](GUIDE.md#check-a-public-api-before-release)
