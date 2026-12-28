@@ -36,7 +36,7 @@ Each checkout builds its own package. Select the libraries used by your applicat
 | [Maintain and serve incremental SQL views](/guides/lakehouse-engines) | `enzyme-typescript`, `lakeflow-typescript`, `reyden-typescript` |
 | [Plan and apply table maintenance](/guides/lakehouse-engines) | `lakepilot-typescript`, `optima-typescript` |
 | Open a Parquet file and work with selected rows | `opendal-typescript`, `parquet-typescript`, `beam-typescript`, `daft-typescript`, `deequ-typescript` |
-| Turn a query result into a dataframe | `pandas-typescript` or `daft-typescript` with `duckdb-typescript`, `doris-typescript`, `greptime-typescript`, `iceberg-sql` or `spark-sql` |
+| Turn a query result into a dataframe | `pandas-typescript` or `daft-typescript` with `duckdb-typescript`, `doris-typescript`, `greptime-db`, `iceberg-sql` or `spark-sql` |
 | Translate PostgreSQL expressions for another engine | `sqlglot-typescript` |
 | Follow a shared Delta change feed | `opensharing-typescript`, `lakeflow-typescript` |
 | Route events and compute features | `camel-typescript`, `chronon-typescript` |

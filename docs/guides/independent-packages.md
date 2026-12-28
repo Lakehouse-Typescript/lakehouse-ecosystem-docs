@@ -11,7 +11,7 @@ install, build and release. The examples use public imports from local npm archi
 | What to try | Archives to supply to the local checker |
 | --- | --- |
 | [Read a file by range](#read-a-file-by-range) | `opendal-typescript`, `parquet-typescript`. Add any of `arrow-typescript`, `avro-type`, `beam-typescript`, `daft-typescript` and `deequ-typescript` to exercise their readers. |
-| [Keep query columns](#keep-query-columns) | Choose `pandas-typescript` or `daft-typescript` and at least one of `duckdb-typescript`, `doris-typescript`, `greptime-typescript`, `spark-sql` and `iceberg-sql`. Add `sqlglot-typescript` for PostgreSQL casts in the first three engines. |
+| [Keep query columns](#keep-query-columns) | Choose `pandas-typescript` or `daft-typescript` and at least one of `duckdb-typescript`, `doris-typescript`, `greptime-db`, `spark-sql` and `iceberg-sql`. Add `sqlglot-typescript` for PostgreSQL casts in the first three engines. |
 | [Pass rows between stages](#pass-rows-between-stages) | `lakeflow-typescript`, `beam-typescript`, `daft-typescript`, `camel-typescript`, `chronon-typescript` |
 | [Resume a shared table](#resume-a-shared-table) | `opensharing-typescript`, `lakeflow-typescript`, `delta-typescript`, `iceberg-typescript` |
 | [Check governed metrics](#check-governed-metrics) | `unity-catalog`, `delta-typescript`, `daft-typescript`, `duckdb-typescript`, `ossie-typescript`, `pandas-typescript` |

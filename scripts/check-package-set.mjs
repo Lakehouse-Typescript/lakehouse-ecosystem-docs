@@ -46,7 +46,7 @@ function check(dependencies) {
   const roots = Object.keys(dependencies);
   const typedFixtures = [];
   const engines = [
-    ['duckdb-typescript', 'DuckDB'], ['doris-typescript', 'Doris'], ['greptime-typescript', 'Greptime'],
+    ['duckdb-typescript', 'DuckDB'], ['doris-typescript', 'Doris'], ['greptime-db', 'Greptime'],
     ['iceberg-sql', 'SqlSession'], ['spark-sql', 'SqlSession'],
   ].filter(([name]) => roots.includes(name));
   const frames = ['pandas-typescript', 'daft-typescript'].filter(name => roots.includes(name));

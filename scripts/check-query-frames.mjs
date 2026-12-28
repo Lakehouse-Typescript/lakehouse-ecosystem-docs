@@ -30,7 +30,7 @@ async function check(name, db, query = sql) {
 for (const [name, engine, write] of [
   ['duckdb-typescript', 'DuckDB', 'duckdb'],
   ['doris-typescript', 'Doris', 'doris'],
-  ['greptime-typescript', 'Greptime', 'generic'],
+  ['greptime-db', 'Greptime', 'generic'],
 ]) {
   if (!packages.has(name)) continue;
   const db = await (await import(name))[engine].open();
