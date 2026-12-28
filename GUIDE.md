@@ -120,6 +120,16 @@ cancellation preserves the caller’s reason even when the transport fails.
 
 Add `--individual` to exercise each archive alone before checking the combination.
 
+Include `sqlglot-typescript`, `openlineage` and `marquez-typescript` together
+to [trace sales columns back to orders](scripts/check-column-lineage.mts).
+The check follows a view into an INSERT, sends both run events in one batch
+and reads the saved column graph from an in-memory Marquez server.
+
+Include `delta-typescript`, `opensharing-typescript`, `lakeflow-typescript` and
+`iceberg-typescript` to [replicate shared orders](scripts/check-shared-changes.mjs).
+The check interrupts a read between files in one commit, resumes with a larger
+page size and verifies the exact rows in Iceberg after each update.
+
 ## Development
 
 ### Solve a pricing problem across six packages

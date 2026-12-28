@@ -108,6 +108,7 @@ function check(dependencies) {
         'blender-typescript', 'skia-typescript', 'opencv-typescript', 'imagemagick-typescript', 'ffmpeg-typescript',
       ], ['cad-typescript']);
       fixture('check-integer-codecs.mjs', ['arrow-typescript', 'avro-type', 'buffers-protocol']);
+      fixture('check-column-lineage.mts', ['sqlglot-typescript', 'openlineage', 'marquez-typescript']);
       fixture('check-data-quality.mjs', [
         'luovell-typescript', 'ray-typescript', 'optima-typescript', 'deequ-typescript',
       ]);
@@ -164,7 +165,7 @@ function check(dependencies) {
           'declare const client: import("opensharing-typescript/client").SharingClient;',
           'const { sharedDeltaChanges } = await import("lakeflow-typescript/sharing");',
           'const table = { share: "shop", schema: "sales", name: "orders" };',
-          'const feed = sharedDeltaChanges(client, table, { keys: ["id"], start: 0n, maxCommits: 1 });',
+          'const feed = sharedDeltaChanges(client, table, { keys: ["id"], start: 0n, maxCommits: 1, maxFiles: 1 });',
           'const version: bigint = (await feed.read(undefined)).cursor.version;',
           '// @ts-expect-error Starting versions use the same bigint type as local Delta cursors.',
           'sharedDeltaChanges(client, table, { keys: ["id"], start: 1 });',

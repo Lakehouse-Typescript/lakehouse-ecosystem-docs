@@ -25,7 +25,7 @@ const provider = new SharingProvider();
 const server = await provider.listen();
 try {
   const source = await createTable(location, s.struct({ id: s.long(), note: s.string().nullable() }), {
-    changeDataFeed: true, rows: [first, second],
+    changeDataFeed: true, rows: [first, second], maxRowsPerFile: 1,
   });
   await LocalTable.create(mirror, defineSchema([required('id', 'long'), optional('note', 'string')]), {
     formatVersion: 2,
@@ -35,10 +35,12 @@ try {
   const profile = createProfile(server.endpoint, provider.createRecipient('reader'));
   provider.grant(table.share, 'reader');
 
-  function resume() {
-    const client = new SharingClient(profile);
+  function resume(maxFiles = 1, request = fetch) {
+    const client = new SharingClient(profile, { fetch: request });
     const job = new Pipeline('replicate', { checkpoint });
-    const feed = job.connect('feed', sharedDeltaChanges(client, table, { keys, maxCommits: 1 }));
+    const feed = job.connect('feed', sharedDeltaChanges(client, table, {
+      keys, maxCommits: 1, maxFiles, batchSize: 1,
+    }));
     return {
       run: () => job.run(),
       send: () => job.deliver('mirror', feed, async rows =>
@@ -47,8 +49,17 @@ try {
   }
   const read = async () => (await Array.fromAsync((await LocalTable.open(mirror)).scan()))
     .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const interrupted = resume(1, async (url, init) => {
+    const { pathname, searchParams } = new URL(url);
+    if (pathname.endsWith('/changes') && searchParams.has('pageToken')) {
+      throw new Error('interrupted on the second change page');
+    }
+    return fetch(url, init);
+  });
+  await assert.rejects(interrupted.run(), /interrupted on the second change page/);
+  assert.throws(() => new Pipeline('replicate', { checkpoint }).read('feed'), /No committed/);
   const next = await source.overwrite([updated]);
-  assert.equal((await resume().run()).hasMore, true);
+  assert.equal((await resume(2).run()).hasMore, true);
   assert.equal(await resume().send(), 2);
   assert.deepEqual(await read(), [first, second]);
 
@@ -69,7 +80,7 @@ try {
   provider.removeTable(table);
   await provider.addTable(registration);
   await assert.rejects(resume().run(), /replaced/);
-  console.log('PASS OpenSharing, Lakeflow and Iceberg across overwrite, revocation, restart and replay');
+  console.log('PASS OpenSharing, Lakeflow and Iceberg across interrupted pages, overwrite, revocation and replay');
 } finally {
   await server.close();
   provider.close();
