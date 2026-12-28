@@ -10,6 +10,7 @@ Choose a workflow to run locally.
 
 | Try locally | What you’ll see |
 | --- | --- |
+| [Maintain a live sales dashboard](docs/guides/lakehouse-engines.md) | Orders travel through HTTP and gRPC, a reviewed branch, an incremental SQL view and file compaction. |
 | [Read Delta rows with Spark and Iceberg](docs/guides/delta-spark-iceberg.md) | Two order IDs and an up-to-date Iceberg mirror. |
 | [Share an Iceberg table across Go, TypeScript and C#](docs/guides/iceberg-local.md) | The same null and 64-bit ID in three independent readers. |
 | [Query a local PostgreSQL server](docs/guides/postgres-local.md) | A parameterized query returning `42`. |

@@ -133,6 +133,11 @@ function check(dependencies) {
       fixture('check-shared-changes.mjs', [
         'delta-typescript', 'opensharing-typescript', 'lakeflow-typescript', 'iceberg-typescript',
       ]);
+      fixture('check-lakehouse-engines.mts', [
+        'enzyme-typescript', 'lakebranch-typescript', 'lakepilot-typescript', 'zerobus-typescript',
+        'lakeflow-typescript', 'reyden-typescript', 'optima-typescript',
+        'iceberg-typescript', 'iceberg-catalog', 'delta-typescript',
+      ]);
       fixture('check-governed-metrics.mjs', [
         'unity-catalog', 'delta-typescript', 'daft-typescript', 'duckdb-typescript', 'ossie-typescript', 'pandas-typescript',
       ]);

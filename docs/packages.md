@@ -31,6 +31,10 @@ Each checkout builds its own package. Select the libraries used by your applicat
 
 | Task | Packages |
 | --- | --- |
+| [Ingest orders over HTTP or gRPC](/guides/lakehouse-engines) | `zerobus-typescript` |
+| [Review and merge table changes](/guides/lakehouse-engines) | `lakebranch-typescript`, `iceberg-catalog` |
+| [Maintain and serve incremental SQL views](/guides/lakehouse-engines) | `enzyme-typescript`, `lakeflow-typescript`, `reyden-typescript` |
+| [Plan and apply table maintenance](/guides/lakehouse-engines) | `lakepilot-typescript`, `optima-typescript` |
 | Open a Parquet file and work with selected rows | `opendal-typescript`, `parquet-typescript`, `beam-typescript`, `daft-typescript`, `deequ-typescript` |
 | Turn a query result into a dataframe | `pandas-typescript` or `daft-typescript` with `duckdb-typescript`, `doris-typescript`, `greptime-typescript`, `iceberg-sql` or `spark-sql` |
 | Translate PostgreSQL expressions for another engine | `sqlglot-typescript` |

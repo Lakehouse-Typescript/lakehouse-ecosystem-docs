@@ -10,6 +10,7 @@ the compatibility matrix lists the independent clients used by CI.
 
 | Task | Start here | Main packages |
 | --- | --- | --- |
+| Ingest orders, review changes and refresh a dashboard | [Maintain a live sales dashboard](/guides/lakehouse-engines) | Zerobus, Lakebranch, Enzyme, Lakepilot, Lakeflow, Reyden, Optima |
 | Read Parquet, convert query results or resume a shared table | [Connect independent packages](/guides/independent-packages) | OpenDAL, Beam, Daft, pandas, Lakeflow, OpenSharing |
 | Move Kafka records into Iceberg and Delta tables | [Stream Kafka into lakehouse tables](/guides/kafka-to-lakehouse) | `lakehouse-kafka`, `kafka-platform`, `iceberg-catalog`, `iceberg-typescript`, `delta-typescript` |
 | Query a current Iceberg snapshot | [Query and refresh Iceberg tables](/guides/query-iceberg) | `iceberg-sql`, `spark-sql`, `iceberg-typescript` |
