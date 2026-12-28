@@ -75,10 +75,14 @@ the Iceberg mirror after each append. Everything runs locally.
 
 ## Package and README conventions
 
-Start with the project name, its supported runtime, and a link to the npm
-package or local setup. Link back to this ecosystem guide. Follow with a short
-description, the first working example, and links to project-specific guides,
-development instructions, and licensing.
+Open with the project name and the task it helps a reader complete. Give a
+short example of what they can build. Put the runtime, npm package when
+published, quick start, features, guides, ecosystem and license together
+under the introduction. Include notices where applicable.
+
+Show a working example with its expected result, then link to more tasks
+and development instructions. Describe supported workflows directly and
+keep setup requirements next to the steps that use them.
 
 Link to `FEATURES.md` from the README navigation using the full GitHub URL
 so the link also works on npm. Group capabilities by task and link to working
@@ -90,7 +94,11 @@ For a source build, give the working directory and build steps.
 
 Keep the package description, keywords, license, runtime range, repository,
 homepage, and bug tracker current. Include the repository directory for each
-workspace package. Add the project to the [package map](docs/packages.md)
+workspace package. Include the README, feature list, available guide, license
+and notices in the package. Run `npm pack --dry-run` from a checkout to
+review the file list and check the entry points before release.
+
+Add the project to the [package map](docs/packages.md)
 under the task it helps users complete.
 
 ## Check a public API before release

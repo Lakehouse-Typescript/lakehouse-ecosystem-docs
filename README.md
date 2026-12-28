@@ -2,11 +2,11 @@
 
 Build data pipelines with Apache Kafka, Apache Iceberg, Delta Lake and Spark SQL. Each guide includes setup commands, a runnable example and an expected result.
 
-Node.js 22.15+ · [Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Features](FEATURES.md)
+Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Guide](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/GUIDE.md)
 
 ## Quick start
 
-Choose a workflow to run locally.
+Choose a workflow to run locally. Each package README links to its first example, feature overview and setup instructions.
 
 | Try locally | What you’ll see |
 | --- | --- |
