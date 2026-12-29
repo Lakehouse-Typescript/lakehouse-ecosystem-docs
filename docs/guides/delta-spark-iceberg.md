@@ -78,3 +78,6 @@ The mirror stores metadata under `_iceberg` and points at the original Parquet
 files. Keep Delta as the writer for this example. After each append, run
 `syncDeltaToIceberg(path)` again and reopen the mirror. The last call above
 returns `up-to-date` because the Delta version is unchanged.
+
+[Replay a published report](/guides/publication-replay) to keep the original
+Delta and Iceberg schemas through a rename and resume both readers after a restart.

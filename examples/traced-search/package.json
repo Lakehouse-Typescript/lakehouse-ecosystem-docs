@@ -1,0 +1,21 @@
+{
+  "name": "traced-search",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:layouts": "node layouts.mjs",
+    "start": "node run.mjs"
+  },
+  "dependencies": {
+    "grafana-typescript": ">=0.3.0",
+    "greptime-db": ">=0.1.0",
+    "numpy-typescript": ">=0.1.0",
+    "opentelemetry-typescript": ">=0.2.0",
+    "pandas-typescript": ">=0.1.0",
+    "prometheus-ts": ">=0.6.0",
+    "pytorch-typescript": ">=0.2.1",
+    "qdrant-typescript": ">=0.1.0",
+    "ray-typescript": ">=0.2.0",
+    "scipy-typescript": ">=0.1.0"
+  }
+}

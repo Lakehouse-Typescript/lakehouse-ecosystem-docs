@@ -1,0 +1,15 @@
+{
+  "name": "order-changes",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.15.0" },
+  "scripts": { "start": "node orders.mjs && node projection.mjs" },
+  "dependencies": {
+    "airbyte-typescript": ">=0.4.0",
+    "arrow-typescript": ">=0.2.0",
+    "beam-typescript": ">=0.1.0",
+    "debezium": ">=0.5.0",
+    "opendal-typescript": ">=0.1.0",
+    "seatunnel-typescript": ">=0.1.0"
+  }
+}

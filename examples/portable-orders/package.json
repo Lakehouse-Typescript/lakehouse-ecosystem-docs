@@ -1,0 +1,17 @@
+{
+  "name": "portable-orders",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node portable.mjs"
+  },
+  "dependencies": {
+    "arrow-typescript": ">=0.1.0",
+    "datafusion-typescript": ">=0.1.0",
+    "datasketches": ">=0.1.0",
+    "deequ-typescript": ">=0.1.0",
+    "substrait": ">=0.1.0",
+    "velox-typescript": ">=0.1.0"
+  }
+}

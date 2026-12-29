@@ -1,0 +1,15 @@
+{
+  "name": "order-eligibility",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node report.mjs"
+  },
+  "dependencies": {
+    "chronon-typescript": ">=0.1.0",
+    "datafusion-typescript": ">=0.1.0",
+    "opendal-typescript": ">=0.1.0",
+    "seatunnel-typescript": ">=0.1.0",
+    "sqlglot-typescript": ">=0.1.0"
+  }
+}

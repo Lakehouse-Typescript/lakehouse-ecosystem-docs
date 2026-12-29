@@ -1,0 +1,16 @@
+{
+  "name": "flight-leaderboard-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": { "start": "node leaderboard.mjs" },
+  "dependencies": {
+    "arrow-flight": ">=0.5.1",
+    "arrow-typescript": ">=0.2.0",
+    "avro-type": ">=0.3.1",
+    "datafusion-typescript": ">=0.1.0",
+    "flink-typescript": ">=0.6.0",
+    "parquet-typescript": ">=0.4.0",
+    "rocksdb-typescript": ">=0.1.0"
+  }
+}

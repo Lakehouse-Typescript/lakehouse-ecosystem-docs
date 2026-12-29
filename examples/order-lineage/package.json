@@ -1,0 +1,19 @@
+{
+  "name": "order-lineage-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "scripts": { "start": "node models.mjs" },
+  "dependencies": {
+    "arrow-flight": ">=0.5.1",
+    "arrow-typescript": ">=0.2.0",
+    "datafusion-typescript": ">=0.1.0",
+    "dbt-typescript": ">=0.5.0",
+    "flink-typescript": ">=0.6.0",
+    "lakeflow-typescript": ">=0.1.0",
+    "marquez-typescript": ">=0.2.0",
+    "openlineage": ">=0.3.0",
+    "parquet-typescript": ">=0.4.0",
+    "rocksdb-typescript": ">=0.1.0"
+  }
+}

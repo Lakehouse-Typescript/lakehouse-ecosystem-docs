@@ -1,31 +1,53 @@
-# Lakehouse TypeScript — Data engineering guides and examples
+# Lakehouse TypeScript
 
-Build data pipelines with Apache Kafka, Apache Iceberg, Delta Lake and Spark SQL. Each guide includes setup commands, a runnable example and an expected result.
+Follow an order from a Kafka topic to a sales report, or read the same table from Go, TypeScript and C#. These local examples show how Apache Iceberg, Delta Lake, Spark SQL and other packages work together.
 
 Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Guide](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/GUIDE.md)
 
 ## Quick start
 
-Choose a workflow to run locally. Each package README links to its first example, feature overview and setup instructions.
+Start with [a local PostgreSQL query](docs/guides/postgres-local.md) using Node.js 24 and npm. The script starts a server, passes `41` to `SELECT $1::int + 1`, prints `42` and removes its temporary files.
+
+For a larger project, pick a guide below. Each lists the Node.js version and any other repositories you’ll need.
+
+### Query and share data
 
 | Try locally | What you’ll see |
 | --- | --- |
-| [Maintain a live sales dashboard](docs/guides/lakehouse-engines.md) | Orders travel through HTTP and gRPC, a reviewed branch, an incremental SQL view and file compaction. |
-| [Read Delta rows with Spark and Iceberg](docs/guides/delta-spark-iceberg.md) | Two order IDs and an up-to-date Iceberg mirror. |
-| [Share an Iceberg table across Go, TypeScript and C#](docs/guides/iceberg-local.md) | The same null and 64-bit ID in three independent readers. |
-| [Query a local PostgreSQL server](docs/guides/postgres-local.md) | A parameterized query returning `42`. |
-| [Record a job in Marquez](docs/guides/openlineage-marquez.md) | The saved job name `daily_sales`. |
+| [Read Delta rows with Spark and Iceberg](docs/guides/delta-spark-iceberg.md) | Spark selects the European order. An Iceberg mirror returns both order IDs. |
+| [Run one order query in two engines](docs/guides/portable-orders.md) | Velox and DataFusion run the same Substrait plan over Arrow and return the same three order IDs. |
+| [Serve Parquet over Flight SQL](docs/guides/arrow-flight.md) | TypeScript and Python read two paid orders and preserve a null and a 64-bit ID. |
+| [Share an Iceberg table across Go, TypeScript and C#](docs/guides/iceberg-local.md) | Go writes two rows. TypeScript and C# read the same null and the exact ID `9007199254740993`. |
+| [Search one ledger export](docs/guides/ledger-search.md) | Airflow gives Doris and Lance the same ClickHouse export. A SQL query verifies the nearest match. |
+
+### Track sales and trace reports
+
+| Try locally | What you’ll see |
+| --- | --- |
+| [Maintain a live sales dashboard](docs/guides/lakehouse-engines.md) | A review renames Oslo to Bergen. The SQL view picks up four more orders and keeps the same totals after compaction. |
+| [Stream a live sales leaderboard](examples/flight-leaderboard/) | Compare a tie for second place with the latest RocksDB view, where Paris leads with 1,450 cents. |
+| [Record a job in Marquez](docs/guides/openlineage-marquez.md) | An OpenLineage event creates the job `daily_sales`. |
+| [Trace a paid order from Flink to Flight SQL](docs/guides/order-lineage.md) | Follow an updated order into Oslo’s 3,000-cent total and inspect the dbt models in Marquez. |
+
+### Resume a pipeline
+
+| Try locally | What you’ll see |
+| --- | --- |
+| [Resume an order sync](docs/guides/order-changes.md) | Airbyte replays SQLite changes through Arrow files. One order remains with its exact ID and decimal amount. |
+| [Replay orders across schema versions](docs/guides/evolving-orders.md) | Camel upgrades Avro events. After Kafka restarts, Delta keeps the history and Cassandra serves the latest order. |
+| [Replay a Delta and Iceberg publication](docs/guides/publication-replay.md) | Both readers reopen a saved version after a column rename and resume from a Lakeflow checkpoint. |
+| [Replay a shipment export](docs/guides/shipment-replay.md) | A versioned S3 receipt lets Doris and Lance recover the original five shipments after a new upload. |
 
 ## Preview the documentation
 
-From the repository root, install the dependencies and start VitePress.
+To preview the guides locally, start VitePress from the repository root.
 
 ```sh
 npm ci
 npm run docs:dev
 ```
 
-Open the local URL printed by VitePress. Run `npm run docs:build` to check links and build the static site.
+Open the URL VitePress prints. To check links and build the static site, run `npm run docs:build`.
 
 ## Guides
 

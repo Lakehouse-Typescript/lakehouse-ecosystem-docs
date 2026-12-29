@@ -1,0 +1,16 @@
+{
+  "name": "feature-serving",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs"
+  },
+  "dependencies": {
+    "arrow-typescript": ">=0.1.0",
+    "hudi-typescript": ">=0.2.0",
+    "mlflow-typescript": ">=0.3.0",
+    "parquet-typescript": ">=0.2.0",
+    "sklearn-typescript": ">=0.1.0",
+    "xgboost-typescript": ">=0.1.1"
+  }
+}

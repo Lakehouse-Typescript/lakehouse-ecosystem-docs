@@ -27,7 +27,7 @@ features:
     details: Choose Iceberg SQL, Spark SQL, or an independent SQL engine for your table workflow.
     link: /guides/query-iceberg
   - title: Exchange columnar data
-    details: Serve and consume Arrow Flight data with schema framing that works with PyArrow.
+    details: Query Parquet with DataFusion and read the Flight SQL report in TypeScript and Python.
     link: /guides/arrow-flight
   - title: Work across languages
     details: Follow the independent-client checks for PyIceberg, DuckDB, delta-rs, PyArrow, and librdkafka.

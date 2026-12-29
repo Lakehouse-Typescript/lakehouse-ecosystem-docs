@@ -1,0 +1,18 @@
+{
+  "name": "ledger-search-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "start": "node ledger.mjs && node wire.mjs"
+  },
+  "dependencies": {
+    "airflow-typescript": ">=0.3.0",
+    "airflow-typescript-provider-http": ">=0.3.0",
+    "arrow-typescript": ">=0.1.0",
+    "clickhouse-typescript": ">=0.3.0",
+    "doris-typescript": ">=0.1.0",
+    "lance-typescript": ">=0.5.0",
+    "mysql-protocol": ">=0.2.0"
+  }
+}

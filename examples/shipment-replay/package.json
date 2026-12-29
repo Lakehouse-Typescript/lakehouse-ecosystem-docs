@@ -1,0 +1,22 @@
+{
+  "name": "shipment-replay",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.22.3" },
+  "scripts": {
+    "start": "node shipments.mjs && node recovery.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": ">=3.750",
+    "@aws-sdk/client-sts": ">=3.750",
+    "airflow-typescript": ">=0.3.0",
+    "airflow-typescript-provider-aws": ">=0.3.0",
+    "airflow-typescript-provider-s3": ">=0.3.0",
+    "arrow-typescript": ">=0.1.0",
+    "daft-typescript": ">=0.1.0",
+    "doris-typescript": ">=0.1.0",
+    "lance-typescript": ">=0.5.0",
+    "opendal-typescript": ">=0.1.0",
+    "s3-typescript": ">=0.2.0"
+  }
+}

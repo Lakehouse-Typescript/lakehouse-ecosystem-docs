@@ -4,6 +4,7 @@
 
 - [Verify example results](#verify-example-results)
 - [Guides](#guides)
+- [Check command-line tools](#check-command-line-tools)
 - [Test local packages together](#test-local-packages-together)
 - [Package and README conventions](#package-and-readme-conventions)
 - [Check a public API before release](#check-a-public-api-before-release)
@@ -43,6 +44,38 @@ The [compatibility report](docs/compatibility.md) records published package
 results and cloud verification scope. Run `npm run check:release-train`
 to check the current published README installs and sibling versions.
 The report also covers packing and checking coordinated local candidates.
+
+## Check command-line tools
+
+Run `-h` or `--help` on its own for usage, options and examples. Run
+`--version` to identify the installed tool. Compatibility tools may also
+show the upstream version. A short flag can have a command-specific meaning
+alongside other arguments. For example, `browser-ts -h` shows help and
+`browser-ts render index.html page.png -h 720` sets the viewport height.
+
+When adding a command, handle these flags before opening a database,
+starting a service or reading standard input. Send help and version text
+to stdout and exit successfully. Send an invalid option and a usage hint
+to stderr and return a nonzero exit status. Keep stdout available for
+command results, including JSON and binary data.
+
+Build the packages you want to check, then pass their directories to the
+local checker. It exercises every installed command name from each
+`package.json`, including aliases. You can also pass a JavaScript entry
+point or a native executable. Use trusted builds. The `--workspace` option
+selects visible Git repositories directly under a directory that publish
+npm commands. Pass additional worktrees and nested checkouts by path.
+
+```sh
+npm run check:cli -- --workspace ..
+npm run check:cli -- ../iceberg-typescript ../tableflow
+npm run check:cli -- ../clickhouse-typescript/dist/main.js
+```
+
+The checker gives each command a fresh working directory, home and
+temporary directory. It closes stdin and checks both output streams and
+exit status. It reports files left in the working directory or home and
+removes the temporary files.
 
 ## Test local packages together
 
