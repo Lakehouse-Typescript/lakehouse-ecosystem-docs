@@ -12,8 +12,8 @@ install, build and release. The examples use public imports from local npm archi
 | --- | --- |
 | [Read a file by range](#read-a-file-by-range) | `opendal-typescript`, `parquet-typescript`. Add any of `arrow-typescript`, `avro-type`, `beam-typescript`, `daft-typescript` and `deequ-typescript` to exercise their readers. |
 | [Keep query columns](#keep-query-columns) | Choose `pandas-typescript` or `daft-typescript` and at least one of `duckdb-typescript`, `doris-typescript`, `greptime-db`, `spark-sql` and `iceberg-sql`. Add `sqlglot-typescript` for PostgreSQL casts in the first three engines. |
-| [Pass rows between stages](#pass-rows-between-stages) | `lakeflow-typescript`, `beam-typescript`, `daft-typescript`, `camel-typescript`, `chronon-typescript` |
-| [Resume a shared table](#resume-a-shared-table) | `opensharing-typescript`, `lakeflow-typescript`, `delta-typescript`, `iceberg-typescript` |
+| [Pass rows between stages](#pass-rows-between-stages) | `lakeflow`, `beam-typescript`, `daft-typescript`, `camel-typescript`, `chronon-typescript` |
+| [Resume a shared table](#resume-a-shared-table) | `opensharing-typescript`, `lakeflow`, `delta-typescript`, `iceberg-typescript` |
 | [Check governed metrics](#check-governed-metrics) | `unity-catalog`, `delta-typescript`, `daft-typescript`, `duckdb-typescript`, `ossie-typescript`, `pandas-typescript` |
 | [Calculate unit prices](#calculate-unit-prices) | `sympy-typescript`, `numpy-typescript`, `scipy-typescript`, `pytorch-typescript`, `pandas-typescript`, `sklearn-typescript` |
 | [Train on columns](#train-on-columns) | `arrow-typescript`, `datafusion-typescript`, `xgboost-typescript`, `datasketches` |
@@ -192,7 +192,7 @@ Run against a fixed snapshot when actions should see the same input.
 ## Pass rows between stages
 
 ```js
-import { Pipeline as Lakeflow, fromRows } from 'lakeflow-typescript'
+import { Pipeline as Lakeflow, fromRows } from 'lakeflow'
 import { Pipeline as Beam } from 'beam-typescript'
 import { fromSource } from 'daft-typescript'
 
@@ -221,8 +221,8 @@ provider's registration. Supply an OpenSharing recipient profile in
 ```js
 import { readFile } from 'node:fs/promises'
 import { SharingClient } from 'opensharing-typescript/client'
-import { Pipeline } from 'lakeflow-typescript'
-import { sharedDeltaChanges } from 'lakeflow-typescript/sharing'
+import { Pipeline } from 'lakeflow'
+import { sharedDeltaChanges } from 'lakeflow/sharing'
 
 const client = new SharingClient(await readFile('retailer.share', 'utf8'))
 const table = { share: 'store', schema: 'sales', name: 'orders' }

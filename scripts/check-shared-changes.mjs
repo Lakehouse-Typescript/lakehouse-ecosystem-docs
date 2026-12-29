@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import { createTable, s } from 'delta-typescript';
 import { defineSchema, optional, required } from 'iceberg-typescript';
 import { LocalTable } from 'iceberg-typescript/table';
-import { Pipeline } from 'lakeflow-typescript';
-import { mergeIceberg } from 'lakeflow-typescript/iceberg';
-import { sharedDeltaChanges } from 'lakeflow-typescript/sharing';
+import { Pipeline } from 'lakeflow';
+import { mergeIceberg } from 'lakeflow/iceberg';
+import { sharedDeltaChanges } from 'lakeflow/sharing';
 import { createProfile, SharingProvider } from 'opensharing-typescript';
 import { SharingClient } from 'opensharing-typescript/client';
 

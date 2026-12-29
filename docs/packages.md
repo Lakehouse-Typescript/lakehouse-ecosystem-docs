@@ -27,18 +27,23 @@ also use a checkout. Their libraries and CLIs install directly from npm.
 ## Local package combinations
 
 Use [local archives](/guides/independent-packages) for the following workflows.
-Each checkout builds its own package. Select the libraries used by your application.
+Each checkout builds its own package. Lake repositories keep the `-typescript`
+suffix in their directory names. Use the short package name for imports.
+For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 
 | Task | Packages |
 | --- | --- |
 | [Ingest orders over HTTP or gRPC](/guides/lakehouse-engines) | `zerobus-typescript` |
-| [Review and merge table changes](/guides/lakehouse-engines) | `lakebranch-typescript`, `iceberg-catalog` |
-| [Maintain and serve incremental SQL views](/guides/lakehouse-engines) | `enzyme-typescript`, `lakeflow-typescript`, `reyden-typescript` |
-| [Plan and apply table maintenance](/guides/lakehouse-engines) | `lakepilot-typescript`, `optima-typescript` |
+| [Review and merge table changes](/guides/lakehouse-engines) | `lakebranch`, `iceberg-catalog` |
+| [Maintain and serve incremental SQL views](/guides/lakehouse-engines) | `enzyme-typescript`, `lakeflow`, `reyden-typescript` |
+| [Plan and apply table maintenance](/guides/lakehouse-engines) | `lakepilot`, `optima-typescript` |
+| Compare keyed exports with exact integers and decimals | `lakediff`, `laketypes` |
+| Replay interrupted writes and resume from saved receipts | `lakereplay`, `lakecheckpoints` |
+| Combine text and vector rankings | `lakesearch`, `lucene-typescript`, `faiss-typescript` |
 | Open a Parquet file and work with selected rows | `opendal-typescript`, `parquet-typescript`, `beam-typescript`, `daft-typescript`, `deequ-typescript` |
 | Turn a query result into a dataframe | `pandas-typescript` or `daft-typescript` with `duckdb-typescript`, `doris-typescript`, `greptime-db`, `iceberg-sql` or `spark-sql` |
 | Translate PostgreSQL expressions for another engine | `sqlglot-typescript` |
-| Follow a shared Delta change feed | `opensharing-typescript`, `lakeflow-typescript` |
+| Follow a shared Delta change feed | `opensharing-typescript`, `lakeflow` |
 | Route events and compute features | `camel-typescript`, `chronon-typescript` |
 | Query governed business metrics | `unity-catalog`, `delta-typescript`, `ossie-typescript`, `duckdb-typescript` |
 | [Calculate unit prices](/guides/independent-packages#calculate-unit-prices) | Start with `scipy-typescript`. Add `sympy-typescript`, `numpy-typescript`, `pytorch-typescript`, `pandas-typescript` and `sklearn-typescript` for the complete example. |

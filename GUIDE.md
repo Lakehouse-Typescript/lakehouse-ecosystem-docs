@@ -166,7 +166,7 @@ to [trace sales columns back to orders](scripts/check-column-lineage.mts).
 The check follows a view into an INSERT, sends both run events in one batch
 and reads the saved column graph from an in-memory Marquez server.
 
-Include `delta-typescript`, `opensharing-typescript`, `lakeflow-typescript` and
+Include `delta-typescript`, `opensharing-typescript`, `lakeflow` and
 `iceberg-typescript` to [replicate shared orders](scripts/check-shared-changes.mjs).
 The check interrupts a read between files in one commit, resumes with a larger
 page size and verifies the exact rows in Iceberg after each update.

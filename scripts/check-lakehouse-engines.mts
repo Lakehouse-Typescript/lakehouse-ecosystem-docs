@@ -8,12 +8,12 @@ import { defineSchema, required } from 'iceberg-typescript';
 import { RestCatalog } from 'iceberg-typescript/rest';
 import { createSQLiteCatalogServer, bearerToken } from 'iceberg-catalog';
 import { Enzyme } from 'enzyme-typescript';
-import { Lakebranch } from 'lakebranch-typescript';
-import { planMaintenance, applyMaintenance, fromOptima } from 'lakepilot-typescript';
+import { Lakebranch } from 'lakebranch';
+import { planMaintenance, applyMaintenance, fromOptima } from 'lakepilot';
 import { Zerobus, ZerobusClient, ZerobusGrpcClient } from 'zerobus-typescript';
-import { Pipeline, expect } from 'lakeflow-typescript';
-import { mergeDelta } from 'lakeflow-typescript/delta';
-import { mergeIceberg } from 'lakeflow-typescript/iceberg';
+import { Pipeline, expect } from 'lakeflow';
+import { mergeDelta } from 'lakeflow/delta';
+import { mergeIceberg } from 'lakeflow/iceberg';
 import { Reyden } from 'reyden-typescript';
 import { Optima } from 'optima-typescript';
 

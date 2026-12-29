@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { deserialize, serialize } from 'node:v8'
 import { collectSink, StreamExecutionEnvironment, TableEnvironment } from 'flink-typescript'
-import { fromFlinkChangelog, Pipeline } from 'lakeflow-typescript'
+import { fromFlinkChangelog, Pipeline } from 'lakeflow'
 import { RocksDB, WriteBatch } from 'rocksdb-typescript'
 
 // The second charge on order 1 changes the existing order's total.

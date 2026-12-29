@@ -17,7 +17,7 @@ cd lakehouse-ecosystem-docs
 npm run check:lakehouse
 ```
 
-The runner uses each package's public entry point and removes its temporary directories when finished. For an installed consumer, pass archives for all ten libraries to `npm run check:packages -- --strict-api`. The package check runs the same TypeScript example and validates its public types.
+The runner reads each checkout's package name from its manifest. The Lakebranch, Lakepilot and Lakeflow imports use `lakebranch`, `lakepilot` and `lakeflow`. The runner uses each package's public entry point and removes its temporary directories when finished. For an installed consumer, pass archives for all ten libraries to `npm run check:packages -- --strict-api`. The package check runs the same TypeScript example and validates its public types.
 
 ## Follow an order
 

@@ -11,9 +11,9 @@ import { createTable, s } from 'delta-typescript';
 import { UnityCatalog } from 'iceberg-typescript/unity-catalog';
 import { bearerTokens, createUnityCatalog } from 'unity-catalog';
 import { openMirrorPair, syncDeltaToIceberg } from 'xtable-typescript';
-import { Pipeline } from 'lakeflow-typescript';
-import { icebergChanges } from 'lakeflow-typescript/iceberg';
-import { sharedDeltaChanges } from 'lakeflow-typescript/sharing';
+import { Pipeline } from 'lakeflow';
+import { icebergChanges } from 'lakeflow/iceberg';
+import { sharedDeltaChanges } from 'lakeflow/sharing';
 import { connectIceberg, createProfile, SharingClient, SharingProvider } from 'opensharing-typescript';
 
 const orders = { share: 'store', schema: 'sales', name: 'orders' };

@@ -4,7 +4,7 @@ import { CamelContext } from 'camel-typescript';
 import { FeatureStore } from 'chronon-typescript';
 import { ingestRows } from 'chronon-typescript/integrations';
 import { col, fromSource } from 'daft-typescript';
-import { Pipeline as Lakeflow, fromRows } from 'lakeflow-typescript';
+import { Pipeline as Lakeflow, fromRows } from 'lakeflow';
 
 const input = [
   { id: 9007199254740993n, ts: 1000, customer: 'ada', amount: 5, note: null },

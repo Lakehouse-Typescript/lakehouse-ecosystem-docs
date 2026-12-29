@@ -128,14 +128,14 @@ function check(dependencies) {
         fixture('check-query-frames.mjs', [], [...engines.map(([name]) => name), ...frames, 'sqlglot-typescript']);
       }
       fixture('check-processing.mjs', [
-        'lakeflow-typescript', 'beam-typescript', 'daft-typescript', 'camel-typescript', 'chronon-typescript',
+        'lakeflow', 'beam-typescript', 'daft-typescript', 'camel-typescript', 'chronon-typescript',
       ]);
       fixture('check-shared-changes.mjs', [
-        'delta-typescript', 'opensharing-typescript', 'lakeflow-typescript', 'iceberg-typescript',
+        'delta-typescript', 'opensharing-typescript', 'lakeflow', 'iceberg-typescript',
       ]);
       fixture('check-lakehouse-engines.mts', [
-        'enzyme-typescript', 'lakebranch-typescript', 'lakepilot-typescript', 'zerobus-typescript',
-        'lakeflow-typescript', 'reyden-typescript', 'optima-typescript',
+        'enzyme-typescript', 'lakebranch', 'lakepilot', 'zerobus-typescript',
+        'lakeflow', 'reyden-typescript', 'optima-typescript',
         'iceberg-typescript', 'iceberg-catalog', 'delta-typescript',
       ]);
       fixture('check-governed-metrics.mjs', [
@@ -165,10 +165,10 @@ function check(dependencies) {
           cases.push('(await import("beam-typescript/parquet")).readParquet(file);');
         }
       }
-      if (strictApi && roots.includes('opensharing-typescript') && roots.includes('lakeflow-typescript')) {
+      if (strictApi && roots.includes('opensharing-typescript') && roots.includes('lakeflow')) {
         cases.push(
           'declare const client: import("opensharing-typescript/client").SharingClient;',
-          'const { sharedDeltaChanges } = await import("lakeflow-typescript/sharing");',
+          'const { sharedDeltaChanges } = await import("lakeflow/sharing");',
           'const table = { share: "shop", schema: "sales", name: "orders" };',
           'const feed = sharedDeltaChanges(client, table, { keys: ["id"], start: 0n, maxCommits: 1, maxFiles: 1 });',
           'const version: bigint = (await feed.read(undefined)).cursor.version;',
@@ -176,9 +176,9 @@ function check(dependencies) {
           'sharedDeltaChanges(client, table, { keys: ["id"], start: 1 });',
         );
       }
-      if (strictApi && ['lakeflow-typescript', 'beam-typescript', 'chronon-typescript', 'daft-typescript'].every(name => roots.includes(name))) {
+      if (strictApi && ['lakeflow', 'beam-typescript', 'chronon-typescript', 'daft-typescript'].every(name => roots.includes(name))) {
         cases.push(
-          'const lakeflow = await import("lakeflow-typescript");',
+          'const lakeflow = await import("lakeflow");',
           'const job = new lakeflow.Pipeline("shop");',
           'const orders = job.connect("orders", lakeflow.fromRows([{ id: 1n }]));',
           'const beam = new (await import("beam-typescript")).Pipeline();',

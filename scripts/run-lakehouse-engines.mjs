@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,12 +8,12 @@ const repos = fileURLToPath(new URL('../../', import.meta.url));
 const cwd = await mkdtemp(join(tmpdir(), 'local-lakehouse-'));
 try {
   await mkdir(join(cwd, 'node_modules'));
-  for (const name of [
-    'delta-typescript', 'iceberg-typescript', 'iceberg-catalog', 'enzyme-typescript',
+  for (const directory of [
+    'delta typescript', 'iceberg-typescript', 'iceberg-catalog', 'enzyme-typescript',
     'lakepilot-typescript', 'lakebranch-typescript', 'zerobus-typescript',
     'lakeflow-typescript', 'reyden-typescript', 'optima-typescript',
   ]) {
-    const directory = name === 'delta-typescript' ? 'delta typescript' : name;
+    const { name } = JSON.parse(await readFile(join(repos, directory, 'package.json'), 'utf8'));
     await symlink(join(repos, directory), join(cwd, 'node_modules', name), 'dir');
   }
   const file = 'check-lakehouse-engines.mts';

@@ -32,7 +32,7 @@ Two deliveries, one completed run per model.
 | Step | Packages | What to check |
 | --- | --- | --- |
 | Aggregate five charges | `flink-typescript`, `rocksdb-typescript` | A single batch publishes the bounded changelog and its end offset. The old and new versions of order 1 land on different pages. |
-| Resume the log | `lakeflow-typescript` | Each new pipeline resumes from SQLite. The fourth run reaches the end and writes zero groups. |
+| Resume the log | `lakeflow` | Each new pipeline resumes from SQLite. The fourth run reaches the end and writes zero groups. |
 | Build paid sales | `parquet-typescript`, `datafusion-typescript`, `dbt-typescript` | Four orders become a Parquet source. An ephemeral model filters unpaid orders. A table groups cents by shop and a view exposes the report. |
 | Query the report | `arrow-flight`, `arrow-typescript` | The TypeScript client reads two results. The last Oslo order ID stays exact as a 64-bit integer. |
 | Trace the report | `openlineage-typescript`, `marquez-typescript` | Replay the same pair of dbt artifacts twice. Marquez shows one run for each physical model and four edges from the source to the report. |

@@ -10,7 +10,7 @@
     "datafusion-typescript": ">=0.1.0",
     "dbt-typescript": ">=0.5.0",
     "flink-typescript": ">=0.6.0",
-    "lakeflow-typescript": ">=0.1.0",
+    "lakeflow": ">=0.1.0",
     "marquez-typescript": ">=0.2.0",
     "openlineage": ">=0.3.0",
     "parquet-typescript": ">=0.4.0",
