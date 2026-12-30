@@ -18,6 +18,7 @@ independent clients used to check each workflow.
 | Compare order eligibility and live features | [Check five dispatch orders](/guides/order-eligibility) | OpenDAL, SQLGlot, SeaTunnel, DataFusion, Chronon |
 | Read Parquet, convert query results or resume a shared table | [Connect independent packages](/guides/independent-packages) | OpenDAL, Beam, Daft, pandas, Lakeflow, OpenSharing |
 | Move Kafka records into Iceberg and Delta tables | [Stream Kafka into lakehouse tables](/guides/kafka-to-lakehouse) | `lakehouse-kafka`, `kafka-platform`, `iceberg-catalog`, `iceberg-typescript`, `delta-typescript` |
+| Reopen a report after an S3 overwrite | [Join two pinned objects](/guides/snapshot-query) | OpenDAL, S3, Arrow, Parquet, Lakehouse MCP |
 | Replay a published report through two formats | [Reopen a Delta and Iceberg publication](/guides/publication-replay) | XTable, Unity Catalog, OpenSharing, Lakeflow |
 | Search a ledger and verify the match in SQL | [Share one Arrow export](/guides/ledger-search) | ClickHouse, Airflow, Doris, Lance |
 | Share an export between workers and recover after a retry | [Replay a shipment export](/guides/shipment-replay) | Daft, OpenDAL, S3, Airflow, Lance, Doris |

@@ -37,6 +37,7 @@ For examples with a `run-local.sh` helper, run `npm ci` in the listed sibling ch
 | --- | --- |
 | [Resume an order sync](docs/guides/order-changes.md) | Airbyte replays SQLite changes through Arrow files. One order remains with its exact ID and decimal amount. |
 | [Replay orders across schema versions](docs/guides/evolving-orders.md) | Camel upgrades Avro events. After Kafka restarts, Delta keeps the history and Cassandra serves the latest order. |
+| [Reopen a report after an S3 overwrite](docs/guides/snapshot-query.md) | A worker reopens the original Parquet and Arrow objects and joins three orders through MCP. |
 | [Replay a Delta and Iceberg publication](docs/guides/publication-replay.md) | Both readers reopen a saved version after a column rename and resume from a Lakeflow checkpoint. |
 | [Replay a shipment export](docs/guides/shipment-replay.md) | A versioned S3 receipt lets Doris and Lance recover the original five shipments after a new upload. |
 

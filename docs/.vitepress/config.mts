@@ -49,6 +49,7 @@ export default defineConfig({
           { text: 'Serve Parquet over Flight SQL', link: '/guides/arrow-flight' },
           { text: 'Use external Python clients', link: '/guides/python-interop' },
           { text: 'Build Substrait plans', link: '/guides/substrait-plans' },
+          { text: 'Reopen a saved S3 report', link: '/guides/snapshot-query' },
           { text: 'Explore Iceberg with MCP', link: '/guides/explore-iceberg-with-mcp' },
           { text: 'Run stateful stream jobs', link: '/guides/flink-streams' },
         ],
