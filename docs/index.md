@@ -11,6 +11,9 @@ hero:
       text: Choose a task
       link: /tasks
     - theme: alt
+      text: Find a package or command
+      link: /packages
+    - theme: alt
       text: View compatibility
       link: /compatibility
 features:

@@ -1,17 +1,23 @@
 import { execFile } from 'node:child_process';
 import { mkdtemp, mkdir, readdir, readFile, rm, stat, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { basename, join, relative, resolve } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 
 const execute = promisify(execFile);
-const usage = `Usage: npm run check:cli -- [--workspace DIR] [package-directory | executable ...]
+const usage = `Usage: npm run check:cli -- [options] [package-directory | executable ...]
 
 Check help, version, and invalid options in each trusted local build.
 Package directories exercise every command name in package.json.
---workspace DIR selects visible Git checkouts with npm commands directly under DIR.
+
+Options:
+  --workspace DIR  Discover npm commands in visible Git checkouts under DIR
+  --list           Read command names and entry points from package manifests
+  --filter TEXT    Match part of a command or package name, ignoring case
+  -h, --help       Show this help
 
 Examples:
+  npm run check:cli -- --workspace .. --list --filter parquet
   npm run check:cli -- --workspace ..
   npm run check:cli -- ../iceberg-typescript ../tableflow
   npm run check:cli -- ../clickhouse-typescript/dist/main.js`;
@@ -35,7 +41,7 @@ async function commands(path, discover = false) {
     if (!name || name === '.' || name === '..' || basename(name) !== name) {
       throw new Error(`Invalid command name: ${name}`);
     }
-    return { name, file: resolve(path, target), alias: true };
+    return { name, file: resolve(path, target), packageName: pkg.name, alias: true };
   });
 }
 
@@ -59,8 +65,8 @@ async function check({ name, file, alias }) {
     async function run(flag, invalid = false) {
       const args = node ? [entry, flag] : [flag];
       const command = node ? process.execPath : entry;
+      // Keep stdin open to catch commands that wait for input before processing flags.
       const task = execute(command, args, { cwd, env, timeout: 30_000, killSignal: 'SIGKILL' });
-      task.child.stdin.end();
       const result = await task.catch(error => {
         if (typeof error.code !== 'number' || error.signal) throw error;
         return error;
@@ -82,7 +88,13 @@ async function check({ name, file, alias }) {
 
     const help = await run('--help');
     if (help !== await run('-h')) throw new Error('-h and --help differ');
-    if (!/\busage\s*:/iu.test(help)) throw new Error('Help needs a usage line');
+    const syntax = help.split(/\busage\s*:/iu)[1]?.trimStart().split(/\n\s*\n/u)[0];
+    if (!syntax) {
+      throw new Error('Help needs a usage line');
+    }
+    if (alias && !syntax.split(/[\s,]+/u).includes(name)) {
+      throw new Error(`Usage should include the invoked command name "${name}"`);
+    }
     for (const flag of ['--help', '--version']) {
       if (!help.includes(flag)) throw new Error(`Help omits ${flag}`);
     }
@@ -98,12 +110,21 @@ async function main(args) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { workspace: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+    options: {
+      workspace: { type: 'string' },
+      list: { type: 'boolean' },
+      filter: { type: 'string' },
+      help: { type: 'boolean', short: 'h' },
+    },
   });
   if (!args.length || values.help) {
     console.log(usage);
     if (!args.length) process.exitCode = 1;
     return;
+  }
+  const filter = values.filter?.trim().toLowerCase();
+  if (filter === '') {
+    throw new Error('Pass part of a command or package name to --filter.');
   }
   const paths = new Map(positionals.map(path => [resolve(path), false]));
   if (values.workspace) {
@@ -112,8 +133,23 @@ async function main(args) {
       if (entry.isDirectory() && !entry.name.startsWith('.') && !paths.has(path)) paths.set(path, true);
     }
   }
-  const targets = (await Promise.all(Array.from(paths, ([path, discover]) => commands(path, discover)))).flat();
-  if (!targets.length) throw new Error('Pass a built package directory or executable');
+  const entries = await Promise.all(Array.from(paths, ([path, discover]) => commands(path, discover)));
+  const targets = entries.flat().filter(({ name, packageName }) =>
+    !filter || name.toLowerCase().includes(filter) || packageName?.toLowerCase().includes(filter),
+  );
+  if (!targets.length) {
+    if (filter) {
+      throw new Error(`No commands match "${filter}". Run with --list to see available names.`);
+    }
+    throw new Error('Pass --workspace DIR, a package directory or an executable');
+  }
+  if (values.list) {
+    console.log('Command\tPackage\tEntry point');
+    for (const { name, packageName, file } of targets.sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+      console.log([name, packageName ?? '-', relative(process.cwd(), file)].join('\t'));
+    }
+    return;
+  }
   let passed = 0;
   const queue = targets.values();
   async function worker() {

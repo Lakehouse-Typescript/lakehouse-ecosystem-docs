@@ -2,7 +2,7 @@
 
 Follow an order from a Kafka topic to a sales report, or read the same table from Go, TypeScript and C#. These local examples show how Apache Iceberg, Delta Lake, Spark SQL and other packages work together.
 
-Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Guide](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/GUIDE.md)
+Node.js 22.15+ · [Quick start](#quick-start) · [Find a command](#find-a-command) · [Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/GUIDE.md)
 
 ## Quick start
 
@@ -37,6 +37,20 @@ For a larger project, pick a guide below. Each lists the Node.js version and any
 | [Replay orders across schema versions](docs/guides/evolving-orders.md) | Camel upgrades Avro events. After Kafka restarts, Delta keeps the history and Cassandra serves the latest order. |
 | [Replay a Delta and Iceberg publication](docs/guides/publication-replay.md) | Both readers reopen a saved version after a column rename and resume from a Lakeflow checkpoint. |
 | [Replay a shipment export](docs/guides/shipment-replay.md) | A versioned S3 receipt lets Doris and Lance recover the original five shipments after a new upload. |
+
+## Find a command
+
+Use the [package map](docs/packages.md) to pick a project by task. Follow a package link to its quick start or use the last column for CLI instructions and library examples.
+
+If you have sibling checkouts, search their npm commands from this directory. The lookup reads package manifests, so it works before you build the projects.
+
+```sh
+npm run --silent check:cli -- --workspace .. --list --filter parquet
+```
+
+The result shows that `parquet-typescript` provides `geoparquet`. After building that checkout, run `node ../parquet-typescript/dist/geo/cli.js --help` to see its options.
+
+Omit `--filter parquet` to list every command and alias. To [check a local build](GUIDE.md#check-command-line-tools), omit `--list` and keep the filter.
 
 ## Preview the documentation
 

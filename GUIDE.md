@@ -47,13 +47,24 @@ The report also covers packing and checking coordinated local candidates.
 
 ## Check command-line tools
 
+Use `--list` to look up command names, packages and entry points before
+building. A case-insensitive `--filter` matches part of a package or
+command name. For example, both searches below find `geoparquet`.
+
+```sh
+npm run --silent check:cli -- --workspace .. --list --filter parquet-typescript
+npm run --silent check:cli -- --workspace .. --list --filter geoparquet
+```
+
 Run `-h` or `--help` on its own for usage, options and examples. Run
 `--version` to identify the installed tool. Compatibility tools may also
 show the upstream version. A short flag can have a command-specific meaning
 alongside other arguments. For example, `browser-ts -h` shows help and
 `browser-ts render index.html page.png -h 720` sets the viewport height.
 
-When adding a command, handle these flags before opening a database,
+Include the name the user invoked in the usage line and examples. When
+several names share a command, you can also list the aliases directly
+below the usage line. Handle these flags before opening a database,
 starting a service or reading standard input. Send help and version text
 to stdout and exit successfully. Send an invalid option and a usage hint
 to stderr and return a nonzero exit status. Keep stdout available for
@@ -68,14 +79,16 @@ npm commands. Pass additional worktrees and nested checkouts by path.
 
 ```sh
 npm run check:cli -- --workspace ..
+npm run check:cli -- --workspace .. --filter geoparquet
 npm run check:cli -- ../iceberg-typescript ../tableflow
 npm run check:cli -- ../clickhouse-typescript/dist/main.js
 ```
 
 The checker gives each command a fresh working directory, home and
-temporary directory. It closes stdin and checks both output streams and
-exit status. It reports files left in the working directory or home and
-removes the temporary files.
+temporary directory. It keeps stdin open so tools that read from a pipe
+must handle flags before waiting for input. It checks both output streams
+and the exit status, reports files left in the working directory or home
+and removes the temporary files.
 
 ## Test local packages together
 
@@ -117,6 +130,12 @@ Show a working example with its expected result, then link to more tasks
 and development instructions. Describe supported workflows directly and
 keep setup requirements next to the steps that use them.
 
+Link **Quick start** to the first runnable example. For a command-line
+tool, add a **CLI** link and show how to get help, check the version and
+run a useful command. Distinguish the installed command from the entry
+point in a built checkout. For a library, add a **Next step** link to a
+second example that builds on the first.
+
 Link to `FEATURES.md` from the README navigation using the full GitHub URL
 so the link also works on npm. Group capabilities by task and link to working
 examples. Keep the guide focused on what a reader can do today.
@@ -131,8 +150,9 @@ workspace package. Include the README, feature list, available guide, license
 and notices in the package. Run `npm pack --dry-run` from a checkout to
 review the file list and check the entry points before release.
 
-Add the project to the [package map](docs/packages.md)
-under the task it helps users complete.
+Add the project to the [package map](docs/packages.md) under the task it
+helps users complete. Link the package name to its quick start and the
+command or example to the matching README section.
 
 ## Check a public API before release
 

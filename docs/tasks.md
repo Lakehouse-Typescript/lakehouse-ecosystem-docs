@@ -5,8 +5,10 @@ description: "Choose a runnable example for a local PostgreSQL query, a Kafka pi
 
 # Choose a task
 
-Try a [local example](#run-locally) or choose a task below. The package map shows each library's role, and
-the compatibility matrix lists the independent clients used by CI.
+Try a [local example](#run-locally) or choose a task below. The
+[package map](/packages) links each project to its quick start and command
+or library example. The [compatibility matrix](/compatibility) lists the
+independent clients used to check each workflow.
 
 | Task | Start here | Main packages |
 | --- | --- | --- |
