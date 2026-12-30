@@ -13,5 +13,5 @@ for repo in arrow-typescript parquet-typescript hudi-typescript sklearn-typescri
 done
 cp "$here/"{package.json,serve.mjs,model.mjs} "$tmp/"
 cd "$tmp"
-npm install --ignore-scripts --prefer-offline --no-audit --no-fund ./*.tgz
+npm install --ignore-scripts --no-audit --no-fund ./*.tgz
 npm start

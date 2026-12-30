@@ -10,6 +10,8 @@ Start with [a local PostgreSQL query](docs/guides/postgres-local.md) using Node.
 
 For a larger project, pick a guide below. Each lists the Node.js version and any other repositories you’ll need.
 
+For examples with a `run-local.sh` helper, run `npm ci` in the listed sibling checkouts first. The helper builds those packages, installs their archives together in a temporary directory and runs the example. This lets you try changes before they reach npm.
+
 ### Query and share data
 
 | Try locally | What you’ll see |

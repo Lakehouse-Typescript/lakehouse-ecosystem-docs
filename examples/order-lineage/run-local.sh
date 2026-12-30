@@ -13,5 +13,5 @@ for repo in arrow-typescript arrow-flight datafusion-typescript dbt-typescript f
 done
 cp "$here/"*.mjs "$here/package.json" "$demo/"
 cd "$demo"
-npm install --ignore-scripts --prefer-offline --no-audit --no-fund ./*.tgz
+npm install --ignore-scripts --no-audit --no-fund ./*.tgz
 npm start

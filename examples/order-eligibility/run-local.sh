@@ -12,5 +12,5 @@ for name in chronon datafusion opendal seatunnel sqlglot; do
 done
 cp "$here/"{package.json,report.mjs} "$tmp/"
 cd "$tmp"
-npm install --ignore-scripts --prefer-offline --no-audit --no-fund ./*.tgz
+npm install --ignore-scripts --no-audit --no-fund ./*.tgz
 npm start

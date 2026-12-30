@@ -14,6 +14,6 @@ for repo in pandas-typescript numpy-typescript ray-typescript pytorch-typescript
 done
 cp "$here/"*.mjs "$here/package.json" "$tmp/"
 cd "$tmp"
-npm install --ignore-scripts --prefer-offline --no-fund --no-audit ./*.tgz
+npm install --ignore-scripts --no-audit --no-fund ./*.tgz
 npm start
 npm run check:layouts

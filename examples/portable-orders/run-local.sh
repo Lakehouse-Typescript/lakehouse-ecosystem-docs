@@ -13,5 +13,5 @@ for repo in arrow-typescript datafusion-typescript datasketches deequ-typescript
 done
 cp "$here"/{*.mjs,package.json} "$tmp/"
 cd "$tmp"
-npm install --ignore-scripts --prefer-offline --no-fund --no-audit ./*.tgz
+npm install --ignore-scripts --no-audit --no-fund ./*.tgz
 npm start
