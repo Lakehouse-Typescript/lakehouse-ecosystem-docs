@@ -16,7 +16,7 @@ cd examples/order-lineage
 ./run-local.sh
 ```
 
-The helper builds the local packages and installs them together in a temporary directory. The example uses a loopback gRPC server and an embedded Marquez database. It closes both and removes the temporary project on exit.
+The helper builds the local packages and installs them together in a temporary directory. The report process queries a loopback Flight SQL server and exits before Marquez opens its embedded PostgreSQL database. This frees the query engine's memory. The lineage process uses V8's baseline WebAssembly compiler for the short PGlite session. Both processes use the same temporary project. The helper removes that project on exit.
 
 ```text
 Four orders restored from the Flink changelog. An idle restart wrote zero groups.
@@ -41,6 +41,6 @@ The changelog reader uses stable zero-based offsets and a unique order ID. In th
 
 ## Try a change
 
-In [orders.mjs](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/examples/order-lineage/orders.mjs), change the second charge from 300 to 500 cents. Update the order assertion to 1,400 and the Oslo assertion in [models.mjs](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/examples/order-lineage/models.mjs) to `3200n`. The same source and two published models explain the new total.
+In [orders.mjs](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/examples/order-lineage/orders.mjs), change the second charge from 300 to 500 cents. Update the order assertion to 1,400 and the Oslo assertion in [report.mjs](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/examples/order-lineage/report.mjs) to `3200n`. The same source and two published models explain the new total.
 
 [Serve the report to Python](/guides/arrow-flight) · [Explore Marquez](/guides/openlineage-marquez)
