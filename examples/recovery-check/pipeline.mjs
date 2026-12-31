@@ -12,6 +12,7 @@ import {
   generateKafkaUuid,
 } from 'kafka-platform';
 import { Kafka, logLevel } from 'kafkajs';
+import { IcebergSinkAdapter } from 'lakehouse-kafka';
 import { createSQLiteCatalogServer, bearerToken } from 'iceberg-catalog';
 import { RestCatalog } from 'iceberg-typescript/rest';
 import { defineSchema, required } from 'iceberg-typescript';
@@ -156,10 +157,8 @@ try {
     required('total', 'long'),
     required('n', 'long'),
   ]);
-  await catalog.createTable(
-    { namespace: ['review'], name: 'bronze' },
-    bronzeSchema,
-  );
+  const bronzeTable = { namespace: ['review'], name: 'bronze' };
+  await catalog.createTable(bronzeTable, bronzeSchema);
   await catalog.createTable(
     { namespace: ['review'], name: 'silver' },
     silverSchema,
@@ -169,8 +168,9 @@ try {
   producer = kafka.producer();
   await admin.connect();
   await producer.connect();
+  const partitions = [0, 1, 2];
   await admin.createTopics({
-    topics: [{ topic, numPartitions: 3, replicationFactor: 1 }],
+    topics: [{ topic, numPartitions: partitions.length, replicationFactor: 1 }],
   });
   const base = Math.floor(Date.now() / 60000) * 60000,
     orders = [],
@@ -212,7 +212,7 @@ try {
       await producer.send({
         topic,
         messages: part.map((r) => ({
-          partition: r.id % 3,
+          partition: r.id % partitions.length,
           key: String(r.customer),
           value: JSON.stringify(r),
         })),
@@ -220,17 +220,6 @@ try {
       sent += part.length;
       await sleep(600);
     }
-    if (!stopProduction)
-      await producer.send({
-        topic,
-        messages: [0, 1, 2].map((partition) => ({
-          partition,
-          value: JSON.stringify({
-            sentinel: true,
-            event_ms: base + 61 * 60000,
-          }),
-        })),
-      });
   })().catch((e) => {
     productionError = e;
   });
@@ -288,19 +277,58 @@ try {
   bronze = worker('./bronze.mjs');
   secondRestarted = true;
   await producing;
-  if (productionError) throw productionError;
+  if (productionError) {
+    throw productionError;
+  }
+
+  // Send the sentinels in a separate batch so the last commit adds no rows.
   await wait(
-    'final publication',
-    async () =>
-      (await count('bronze')) === 60000 &&
-      (await count('silver')) === oracle.size,
+    'bronze orders',
+    async () => (await count('bronze')) === orders.length,
     240000,
   );
-  console.log('published', await count('bronze'), await count('silver'));
-  const b = await catalog.loadTable({ namespace: ['review'], name: 'bronze' }),
+  const { metadata: beforeMarkers } = await catalog.loadTableMetadata(bronzeTable);
+  await producer.send({
+    topic,
+    messages: partitions.map((partition) => ({
+      partition,
+      value: JSON.stringify({
+        sentinel: true,
+        event_ms: base + 61 * 60000,
+      }),
+    })),
+  });
+
+  // The row count cannot tell us when bronze has checkpointed the sentinels.
+  const bronzeSink = new IcebergSinkAdapter(catalog, bronzeTable, {
+    topic,
+    groupId: 'review-bronze',
+    topicIdentity: 'review-orders-v1',
+  });
+  const ordersPerPartition = orders.length / partitions.length;
+  const finalOffset = BigInt(ordersPerPartition) + 1n;
+  await wait(
+    'silver windows and bronze sentinel offsets',
+    async () => {
+      if ((await count('silver')) !== oracle.size) {
+        return false;
+      }
+      const { nextOffsets } = await bronzeSink.checkpoint();
+      return partitions.every((p) => nextOffsets.get(p) === finalOffset);
+    },
+    240000,
+  );
+  const bronzeCount = await count('bronze');
+  assert.equal(bronzeCount, orders.length);
+  console.log('published', bronzeCount, await count('silver'));
+  const b = await catalog.loadTable(bronzeTable),
     s = await catalog.loadTable({ namespace: ['review'], name: 'silver' });
+  assert.ok(
+    b.metadata.snapshots.length > beforeMarkers.snapshots.length,
+    'expected a checkpoint-only snapshot for the sentinels',
+  );
   const ids = new Set(),
-    parts = [[], [], []];
+    parts = partitions.map(() => []);
   for await (const r of b.scan()) {
     const id = Number(r.id),
       p = Number(r.partition),
@@ -308,8 +336,8 @@ try {
     assert.equal(ids.has(id), false);
     ids.add(id);
     parts[p].push(off);
-    assert.equal(p, id % 3);
-    assert.equal(off, Math.floor(id / 3));
+    assert.equal(p, id % partitions.length);
+    assert.equal(off, Math.floor(id / partitions.length));
     assert.equal(Number(r.customer), orders[id].customer);
     assert.equal(Number(r.cents), orders[id].cents);
     assert.equal(Number(r.event_ms), orders[id].event_ms);
@@ -317,7 +345,7 @@ try {
   assert.equal(ids.size, 60000);
   for (const p of parts) {
     p.sort((a, b) => a - b);
-    assert.equal(p.length, 20000);
+    assert.equal(p.length, ordersPerPartition);
     p.forEach((off, i) => assert.equal(off, i));
   }
   const actual = new Set();
@@ -350,9 +378,7 @@ try {
   console.log('SQL full outer join mismatches', String(cross.rows[0][0]));
   const snapshots = await db.query('SELECT COUNT(*) FROM bronze.snapshots');
   assert.equal(snapshots.rows[0][0], BigInt(b.metadata.snapshots.length));
-  const files = await Array.fromAsync(catalog.scanMetadata(
-    { namespace: ['review'], name: 'bronze' }, 'files',
-  ));
+  const files = await Array.fromAsync(catalog.scanMetadata(bronzeTable, 'files'));
   const sqlFiles = await db.query('SELECT COUNT(*) FROM bronze.files');
   assert.equal(sqlFiles.rows[0][0], BigInt(files.length));
   console.log('SQL metadata counts match', snapshots.rows[0][0], sqlFiles.rows[0][0]);
