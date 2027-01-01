@@ -151,7 +151,7 @@ For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 | [`deequ-typescript`](https://github.com/Lakehouse-Typescript/deequ-typescript#quick-start) | Check missing values and duplicate keys | [Example](https://github.com/Lakehouse-Typescript/deequ-typescript#verify-a-query-result) |
 | [`great-expectations-typescript`](https://github.com/Lakehouse-Typescript/great-expectations-typescript#try-the-example) | Validate batches against expectation suites | [`gx-ts`](https://github.com/Lakehouse-Typescript/great-expectations-typescript#run-a-suite-from-the-terminal) |
 | [`laketypes`](https://github.com/Lakehouse-Typescript/laketypes-typescript#run-the-full-example) | Preserve integers, decimals and timestamps | [Example](https://github.com/Lakehouse-Typescript/laketypes-typescript#compare-two-exports) |
-| [`openmetadata-typescript`](https://github.com/Lakehouse-Typescript/openmetadata-typescript#trace-a-checkout-problem) | Follow a quality result into downstream reports | [Example](https://github.com/Lakehouse-Typescript/openmetadata-typescript#trace-a-single-column) |
+| [`openmetadata-typescript`](https://github.com/Lakehouse-Typescript/openmetadata-typescript#trace-order-quality-through-reports) | Follow a quality result into downstream reports | [Example](https://github.com/Lakehouse-Typescript/openmetadata-typescript#trace-a-single-column) |
 | [`schema-registry-kafka`](https://github.com/Lakehouse-Typescript/schema-registry-kafka#quick-start) | Register and evolve Kafka schemas | [`schema-registry-kafka`](https://github.com/Lakehouse-Typescript/schema-registry-kafka#command-line) |
 
 ## Query and interchange

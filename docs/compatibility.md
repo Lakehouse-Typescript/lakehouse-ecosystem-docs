@@ -109,8 +109,8 @@ release-train check confirms the coordinated releases once they are available.
 For strict TypeScript checks of the published `iceberg-typescript/server` 0.9.0
 declarations, install `@azure/identity`, `google-auth-library`, and
 `@cedar-policy/cedar-wasm`. The published catalog 0.6.1 declarations also use
-`@types/pg`. The local catalog source exposes its pool settings without that
-type dependency.
+`@types/pg`. The local catalog source declares its pool settings using
+its own types.
 
 ## Local interoperability checks
 
@@ -126,7 +126,7 @@ The following checks ran against the local worktrees on 2026-12-19.
 | Apache Polaris 1.9 and Silo | Vended and app-managed S3-compatible credentials, OAuth2 renewal, and pagination | 3 checks passed |
 | Glue, BigLake, and OneLake fixtures | Cloud quickstarts, credential negotiation, and Glue signing using local HTTP and fetch fixtures | 10 checks passed |
 | PostgreSQL 16 and Kafka | Snapshot, insert, update, delete, tombstone, forced restart, Iceberg snapshots, and MCP query | 6 events and 2 matching current rows in two runs |
-| SQL and MCP | Bounded joins and `UNNEST` over MCP, including candidate pairs that produce no rows | 28 MCP checks passed with the source-built SQL package on Node.js 22.15 and 24 |
+| SQL and MCP | Bounded joins and `UNNEST` over MCP, including candidate pairs that produce an empty result | 28 MCP checks passed with the source-built SQL package on Node.js 22.15 and 24 |
 | Packed MCP core install | REST handshake and namespace query with cloud SDKs omitted | 9 packages installed, down from 96 in the baseline |
 | Cloudflare workerd and Chromium | Authenticated Worker and browser quickstarts using Miniflare storage, plus Wrangler deployment dry run | Local runtime and bundle checks passed |
 | Amazon S3 public object | S3 FileIO reads, range reads, size, and bounded reads against the [NOAA open dataset](https://registry.opendata.aws/aiwp/) | Public read check passed |

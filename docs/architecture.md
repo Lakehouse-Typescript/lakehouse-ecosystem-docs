@@ -151,7 +151,9 @@ The [storage round trip](https://github.com/Lakehouse-Typescript/lakehouse-ecosy
 runs both SQL engines, reads Arrow, Avro and Parquet through all three adapters,
 and checks the final Iceberg rows.
 
-### Handle a known failure
+<a id="handle-a-known-failure"></a>
+
+### Identify errors by code
 
 Import a guard alongside its public class or from the package's `/errors`
 entry point. A guard checks the class. Optional values narrow the package's
