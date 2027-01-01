@@ -1,5 +1,6 @@
 {
   "name": "lakehouse-ecosystem-docs",
+  "license": "Apache-2.0",
   "description": "Build TypeScript data pipelines with Kafka, Apache Iceberg, Delta Lake, and Spark SQL using runnable examples.",
   "repository": {
     "type": "git",

@@ -2,7 +2,7 @@
 
 Follow an order from a Kafka topic to a sales report, or read the same table from Go, TypeScript and C#. These local examples show how Apache Iceberg, Delta Lake, Spark SQL and other packages work together.
 
-Node.js 22.15+ · [Quick start](#quick-start) · [Try a local package](#try-a-local-package) · [Find a command](#find-a-command) · [Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/GUIDE.md)
+Node.js 22.15+ · [Quick start](#quick-start) · [Try a local package](#try-a-local-package) · [Find a command](#find-a-command) · [Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/GUIDE.md) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
