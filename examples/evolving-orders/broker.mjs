@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openDatabase } from '@lakehouse-typescript/cassandra-typescript';
+import { openDatabase } from 'cassandra-typescript';
 import { DeltaTable } from 'delta-typescript';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createKafkaTestBroker } from 'kafka-platform/testing';

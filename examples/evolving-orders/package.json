@@ -7,10 +7,10 @@
     "start": "node destinations.mjs && node broker.mjs && node payments.mjs"
   },
   "dependencies": {
-    "@lakehouse-typescript/cassandra-typescript": ">=0.1.0",
     "arrow-typescript": ">=0.1.0",
     "buffers-protocol": ">=0.1.0",
     "camel-typescript": ">=0.1.0",
+    "cassandra-typescript": ">=0.1.0",
     "delta-typescript": ">=0.1.0",
     "kafka-platform": ">=0.5.0",
     "lakehouse-kafka": ">=0.1.0",

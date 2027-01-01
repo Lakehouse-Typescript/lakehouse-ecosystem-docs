@@ -7,10 +7,10 @@
     "start": "node connected-orders/report.mjs"
   },
   "dependencies": {
-    "@lakehouse-typescript/cassandra-typescript": ">=0.1.0",
     "arrow-typescript": ">=0.1.0",
     "buffers-protocol": ">=0.1.0",
     "camel-typescript": ">=0.1.0",
+    "cassandra-typescript": ">=0.1.0",
     "datafusion-typescript": ">=0.1.0",
     "datasketches": ">=0.1.0",
     "deequ-typescript": ">=0.1.0",

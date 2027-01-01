@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openDatabase } from '@lakehouse-typescript/cassandra-typescript';
+import { openDatabase } from 'cassandra-typescript';
 import { DeltaTable } from 'delta-typescript';
 import { CassandraSinkAdapter, DeltaSinkAdapter, KafkaLakehouseSink, schemaRegistryMapper, SinkFanoutError } from 'lakehouse-kafka';
 import { SchemaRegistryClient } from 'schema-registry-kafka/client';

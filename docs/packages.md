@@ -196,7 +196,7 @@ For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 
 | Package | What to try | Command or example |
 | --- | --- | --- |
-| [`@lakehouse-typescript/cassandra-typescript`](https://github.com/Lakehouse-Typescript/cassandra-typescript#quick-start) (source) | Store and query partitioned data with CQL | [`cassandra`](https://github.com/Lakehouse-Typescript/cassandra-typescript#command-line) |
+| [`cassandra-typescript`](https://github.com/Lakehouse-Typescript/cassandra-typescript#quick-start) (source) | Store and query partitioned data with CQL | [`cassandra`](https://github.com/Lakehouse-Typescript/cassandra-typescript#command-line) |
 | [`etcd-typescript`](https://github.com/Lakehouse-Typescript/etcd-typescript#quick-start) | Run an etcd member and store keys | [`etcd`](https://github.com/Lakehouse-Typescript/etcd-typescript#command-line) |
 | [`foundationdb-typescript`](https://github.com/Lakehouse-Typescript/foundationdb-typescript#quick-start) | Apply related key changes in one transaction | [`foundationdb-ts`](https://github.com/Lakehouse-Typescript/foundationdb-typescript#command-line) |
 | [`kudu-typescript`](https://github.com/Lakehouse-Typescript/kudu-typescript#quick-start) | Update keyed rows and read Kudu snapshots | [`kudu-ts`](https://github.com/Lakehouse-Typescript/kudu-typescript#command-line) |
@@ -213,7 +213,7 @@ For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 | Package | What to try | Command or example |
 | --- | --- | --- |
 | [`dubbo-typescript`](https://github.com/Lakehouse-Typescript/dubbo-typescript#run-locally) | Generate and call Dubbo Triple services | [`dubbo-typescript`, `protoc-gen-dubbo-ts`](https://github.com/Lakehouse-Typescript/dubbo-typescript#command-line) |
-| [`@lakehouse-typescript/grpc`](https://github.com/Lakehouse-Typescript/grpc-typescript#try-it-locally) | Generate gRPC services from Protobuf | [`grpc-typescript`, `protoc-gen-grpc-ts`](https://github.com/Lakehouse-Typescript/grpc-typescript#command-line) |
+| [`grpc-protocol`](https://github.com/Lakehouse-Typescript/grpc-typescript#try-it-locally) | Generate gRPC services from Protobuf | [`grpc-typescript`, `protoc-gen-grpc-ts`](https://github.com/Lakehouse-Typescript/grpc-typescript#command-line) |
 | [`mysql-protocol`](https://github.com/Lakehouse-Typescript/mysql-protocol#quick-start) | Query MySQL and stream binary log changes | [Example](https://github.com/Lakehouse-Typescript/mysql-protocol#keep-duplicate-column-names) |
 | [`postgres-protocol`](https://github.com/Lakehouse-Typescript/postgres-protocol#quick-start) | Send PostgreSQL queries and stream changes | [Example](https://github.com/Lakehouse-Typescript/postgres-protocol#check-a-parameter-round-trip) |
 | [`redis-platform`](https://github.com/Lakehouse-Typescript/redis-platform#quick-start) | Encode RESP values and pipeline Redis requests | [Example](https://github.com/Lakehouse-Typescript/redis-platform#cache-a-database-row) |
