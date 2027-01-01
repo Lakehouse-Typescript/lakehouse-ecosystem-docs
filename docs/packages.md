@@ -196,11 +196,11 @@ For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 
 | Package | What to try | Command or example |
 | --- | --- | --- |
-| [`cassandra-typescript`](https://github.com/Lakehouse-Typescript/cassandra-typescript#quick-start) (source) | Store and query partitioned data with CQL | [`cassandra`](https://github.com/Lakehouse-Typescript/cassandra-typescript#command-line) |
+| [`cassandra-typescript`](https://github.com/Lakehouse-Typescript/cassandra-typescript#quick-start) | Store and query partitioned data with CQL | [`cassandra`](https://github.com/Lakehouse-Typescript/cassandra-typescript#command-line) |
 | [`etcd-typescript`](https://github.com/Lakehouse-Typescript/etcd-typescript#quick-start) | Run an etcd member and store keys | [`etcd`](https://github.com/Lakehouse-Typescript/etcd-typescript#command-line) |
 | [`foundationdb-typescript`](https://github.com/Lakehouse-Typescript/foundationdb-typescript#quick-start) | Apply related key changes in one transaction | [`foundationdb-ts`](https://github.com/Lakehouse-Typescript/foundationdb-typescript#command-line) |
 | [`kudu-typescript`](https://github.com/Lakehouse-Typescript/kudu-typescript#quick-start) | Update keyed rows and read Kudu snapshots | [`kudu-ts`](https://github.com/Lakehouse-Typescript/kudu-typescript#command-line) |
-| [`mongodb-typescript`](https://github.com/Lakehouse-Typescript/mongodb-typescript#quick-start) (source) | Store documents and serve MongoDB clients | [`mongodb`](https://github.com/Lakehouse-Typescript/mongodb-typescript#command-line) |
+| [`mongodb-database`](https://github.com/Lakehouse-Typescript/mongodb-typescript#quick-start) | Store documents and serve MongoDB clients | [`mongodb`](https://github.com/Lakehouse-Typescript/mongodb-typescript#command-line) |
 | [`mysql-database-typescript`](https://github.com/Lakehouse-Typescript/mysql-database#quick-start) | Run SQL in a local MySQL database | [`mysql-database`](https://github.com/Lakehouse-Typescript/mysql-database#command-line) |
 | `neo4j-typescript` (local checkout) | Query a graph with Cypher | `neo4j` |
 | [`neon-typescript`](https://github.com/Lakehouse-Typescript/neon-typescript#quick-start) | Preview SQL changes on a database branch | [`neon-local`](https://github.com/Lakehouse-Typescript/neon-typescript#command-line) |
