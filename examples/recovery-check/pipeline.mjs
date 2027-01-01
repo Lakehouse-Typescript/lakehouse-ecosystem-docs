@@ -281,7 +281,7 @@ try {
     throw productionError;
   }
 
-  // Send the sentinels in a separate batch so the last commit adds no rows.
+  // Send the sentinels separately so the last commit preserves the row count.
   await wait(
     'bronze orders',
     async () => (await count('bronze')) === orders.length,
@@ -299,7 +299,7 @@ try {
     })),
   });
 
-  // The row count cannot tell us when bronze has checkpointed the sentinels.
+  // Check each partition offset to confirm that bronze has checkpointed the sentinels.
   const bronzeSink = new IcebergSinkAdapter(catalog, bronzeTable, {
     topic,
     groupId: 'review-bronze',

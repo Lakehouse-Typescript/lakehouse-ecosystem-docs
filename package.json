@@ -26,6 +26,9 @@
     "check:release-train": "node scripts/check-release-train.mjs",
     "check:packages": "node scripts/check-package-set.mjs",
     "check:cli": "node scripts/check-cli.mjs",
+    "check:dependencies": "node scripts/dependencies/check.mjs",
+    "check:examples": "node scripts/examples/check.mjs",
+    "diff:api": "node scripts/api/diff.mjs",
     "check:lakehouse": "node scripts/run-lakehouse-engines.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
@@ -36,6 +39,8 @@
   },
   "devDependencies": {
     "oxlint": ">=1.95.0",
+    "semver": "^7.8.6",
+    "typescript": "^5.9.3",
     "vitepress": "1.6.4"
   }
 }

@@ -5,6 +5,8 @@ description: "Use event-time windows, managed state, and persistent checkpoints 
 
 # Run stateful stream jobs
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 `flink-typescript` provides stream sources and transformations, event-time
 windows, managed state, and checkpoint storage. Keep the checkpoint directory
 on persistent storage when a job should resume after a process restart.

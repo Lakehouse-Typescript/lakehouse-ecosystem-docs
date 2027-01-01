@@ -1,6 +1,8 @@
 # Lakehouse TypeScript features
 
-[Quick start](README.md#quick-start) · [Choose a task](docs/tasks.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [Guide](GUIDE.md)
+
+[Choose a task](docs/tasks.md)
 
 ## Find a package
 

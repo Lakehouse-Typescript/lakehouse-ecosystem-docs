@@ -5,6 +5,8 @@ description: "Connect a TypeScript Kafka consumer to Iceberg and Delta Lake sink
 
 # Stream Kafka into lakehouse tables
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Use `lakehouse-kafka` to connect a Kafka consumer to Iceberg and Delta sink
 adapters. The consumer commits table checkpoints before Kafka group offsets, so
 the saved table position guides replay after a process restart.

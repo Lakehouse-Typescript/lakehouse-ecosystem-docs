@@ -5,6 +5,8 @@ description: "Use byte ranges, query results and row iterators to connect local 
 
 # Connect independent packages
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Choose a workflow and build the packages in its row. Each package has its own
 install, build and release. The examples use public imports from local npm archives.
 

@@ -1,5 +1,7 @@
 # PostgreSQL CDC to Iceberg and MCP
 
+[Project overview](../../README.md) · [Quick start](../../README.md#quick-start) · [Features](../../FEATURES.md) · [Guide](../../GUIDE.md)
+
 This check captures a PostgreSQL snapshot and subsequent changes with Debezium,
 publishes them to Kafka, and records them in an Iceberg event table. It kills
 the source and sink after an Iceberg commit and before the Kafka checkpoint,

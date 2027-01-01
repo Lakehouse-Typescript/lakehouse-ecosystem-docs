@@ -5,6 +5,8 @@ description: "Build a small recommendation index, check Qdrant results with SciP
 
 # Trace a vector search
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 A customer wants a jacket for a rainy hike. Which three items are closest
 to their preferences? How long did the search take, and which request
 produced that measurement?

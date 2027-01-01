@@ -5,6 +5,8 @@ description: "Train two delivery models from the same Arrow batches and score ne
 
 # Train on a snapshot and serve predictions
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 A courier updates one route from one kilometre to nine. Training uses the
 original delivery records. Scoring uses the updated route. This example keeps
 both versions in Hudi, trains two models in Node.js and serves them together

@@ -5,6 +5,8 @@ description: "Create an OpenLineage job event in TypeScript, send it to an in-me
 
 # Record a job in Marquez
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Create an OpenLineage event for a job that reads orders and writes sales.
 Send it to an in-memory Marquez instance and look up the job by namespace.
 

@@ -9,6 +9,7 @@ On this page
 
 - [Cross-package consumer inputs](#cross-package-consumer-inputs)
 - [Local interoperability checks](#local-interoperability-checks)
+- [Compare SQL text values](#compare-sql-text-values)
 - [Configured cloud checks](#configured-cloud-checks)
 - [Updating this page](#updating-this-page)
 
@@ -137,6 +138,33 @@ completed the PostgreSQL 16 and Kafka 3.9.1 recovery check. It verified six
 events, two matching rows, their keys and hashes, and five Iceberg snapshots.
 The run also exposed a KafkaJS 2.2.4 request-queue timer warning, reproduced
 with a standalone producer and admin client on Node.js 24.
+
+## Compare SQL text values
+
+Run these queries in a fresh embedded database to check how the default
+settings compare text. The third pair uses a precomposed é on the left and
+an e followed by U+0301 on the right. The last comparison uses U+10000 and
+U+E000 to distinguish code point order from UTF-16 code unit order.
+
+```sql
+SELECT 'A' = 'a' AS case_eq, 'e' = 'é' AS accent_eq,
+       'é' = 'é' AS canonical_eq, 'ß' = 'ss' AS sharp_eq;
+SELECT '𐀀' < '' AS supplementary_first;
+```
+
+Local results on Node.js 24.16.0, with 1 for true and 0 for false.
+
+| Package | case_eq | accent_eq | canonical_eq | sharp_eq | supplementary_first |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `sqlite-typescript` 0.1.0 | 0 | 0 | 0 | 0 | 0 |
+| `duckdb-typescript` 0.1.0 | 0 | 0 | 0 | 0 | 0 |
+| `postgres-database` 0.2.0 | 0 | 0 | 0 | 0 | 0 |
+| `mysql-database-typescript` 0.2.0 | 1 | 1 | 1 | 0 | 1 |
+
+These results describe string literals in these builds. For a join or a
+unique key, repeat the comparison with the actual column types and
+collations. Choose a shared normalization policy before moving keys
+between engines.
 
 ## Configured cloud checks
 

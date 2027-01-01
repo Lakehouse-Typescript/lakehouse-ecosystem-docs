@@ -5,6 +5,8 @@ description: "Write two rows with Go SQL and read the same local Iceberg snapsho
 
 # Read one Iceberg table in Go, TypeScript and C#
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Go SQL writes a local Iceberg table. The TypeScript library and the C# CLI
 each open that table directly. The programs share the metadata, manifests
 and Parquet files on disk. You can run either reader on its own.

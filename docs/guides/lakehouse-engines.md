@@ -1,5 +1,7 @@
 # Maintain a live sales dashboard
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Send orders to Delta Lake, keep store locations in an Iceberg REST catalog and serve revenue by city. The example uses local data, an authenticated loopback server and a temporary workspace. It compares the maintained view against a fresh SQL join and two independently published tables.
 
 ## Run the example

@@ -1,5 +1,7 @@
 # A live sales leaderboard over Flight SQL
 
+[Project overview](../../README.md) · [Quick start](../../README.md#quick-start) · [Features](../../FEATURES.md) · [Guide](../../GUIDE.md)
+
 Kyoto and Lima share second place. A paid sale in Paris then changes the standings. Read both versions from the same RocksDB instance.
 
 ## Run it

@@ -5,6 +5,8 @@ description: "Join the same Parquet and Arrow object versions after a storage re
 
 # Reopen a saved S3 report
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Yesterday’s first order came from Oslo for 12. Today the two source objects
 say Rome and 99. A worker needs yesterday’s figures to reproduce the report.
 It can save two small JSON receipts when the files are published and use

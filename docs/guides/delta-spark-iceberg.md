@@ -5,6 +5,8 @@ description: "Write two orders to Delta Lake, query one order with Spark SQL, an
 
 # Read Delta rows with Spark and Iceberg
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Write two orders to a local Delta table. Query the European order with Spark,
 then read both IDs through an Iceberg mirror. Each run uses a fresh temporary
 folder and removes it when the session ends.

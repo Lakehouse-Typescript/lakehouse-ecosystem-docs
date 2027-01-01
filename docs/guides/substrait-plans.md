@@ -5,6 +5,8 @@ description: "Build a Substrait projection in TypeScript and use an emit mapping
 
 # Build Substrait plans
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Substrait relations preserve the semantics defined by the specification. A
 Project appends its expressions to the input fields; its `emit` mapping selects
 and orders the fields returned from the relation.

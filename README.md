@@ -64,9 +64,26 @@ If you have sibling checkouts, search their npm commands from this directory. Th
 npm run --silent check:cli -- --workspace .. --list --filter parquet
 ```
 
-The result shows that `parquet-typescript` provides `geoparquet`. After building that checkout, run `node ../parquet-typescript/dist/geo/cli.js --help` to see its options.
+The result shows that `parquet-typescript` provides `geoparquet`. In any CLI checkout, run `npm run build` once after installing dependencies. Then use the same commands to explore the local build.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+For packages with several tools, run `npm run` to list additional commands. For example, in the FFmpeg checkout, use `npm run --silent cli:ffprobe-ts -- --help` to explore media inspection.
 
 Omit `--filter parquet` to list every command and alias. To [check a local build](GUIDE.md#check-command-line-tools), omit `--list` and keep the filter.
+
+## Run and check examples
+
+Open the [package map](docs/packages.md#run-a-demo) and choose a **Demo** link to read the source. Follow the project’s setup instructions, then run `npm run demo` in its checkout.
+
+To check the examples across sibling checkouts, run `npm run check:examples` from this repository. It reads the demo scripts, checks source paths and compares linked quick starts with their README code blocks. The check runs offline and leaves the examples untouched. Use `npm run check:examples -- --workspace /path/to/checkouts` to choose another directory.
+
+## Check local dependencies
+
+From this repository, run `npm run check:dependencies` to compare sibling package versions with their declared lower bounds and check direct dependencies against npm lockfiles. The check runs offline. To select a different parent directory, use `npm run check:dependencies -- --workspace /path/to/checkouts`.
 
 ## Preview the documentation
 

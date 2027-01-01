@@ -5,6 +5,8 @@ description: "Start PostgreSQL on a local port, send a parameterized query throu
 
 # Query a local PostgreSQL server
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Start a PostgreSQL server on a free loopback port, send a parameterized query
 through the wire protocol, and close both ends. The script removes its data
 directory after the server stops.

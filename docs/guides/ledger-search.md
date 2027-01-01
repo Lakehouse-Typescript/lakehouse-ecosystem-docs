@@ -5,6 +5,8 @@ description: "Export one Arrow stream from ClickHouse, retry a Doris load and ve
 
 # Search one ledger export
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 A finance team wants to search past transactions by similarity and check each
 match against its ledger. Both queries need the same close, even when new
 transactions arrive. Airflow downloads a single ClickHouse result and gives

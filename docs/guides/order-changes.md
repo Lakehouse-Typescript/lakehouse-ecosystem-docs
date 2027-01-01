@@ -5,6 +5,8 @@ description: "Capture SQLite changes with Debezium, write Arrow with SeaTunnel a
 
 # Resume an order sync
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 A shop creates two orders, adjusts one amount and deletes the other order.
 The destination receives the final bytes of the second file just as its
 connection drops. Which rows should it keep?

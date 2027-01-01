@@ -5,6 +5,8 @@ description: "Resume a Flink changelog in Lakeflow, build dbt models in DataFusi
 
 # Trace a paid order from Flink to Flight SQL
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Oslo receives two charges for order 1. The second charge changes its total from 900 to 1,200 cents. The update crosses a checkpoint boundary. Follow it into a paid sales report and check which dbt models produced the number.
 
 ## Run the example

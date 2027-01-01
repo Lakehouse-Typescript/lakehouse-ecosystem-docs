@@ -5,6 +5,8 @@ description: "Query paid orders with DataFusion, then read the same Arrow batche
 
 # Serve a Parquet report over Flight SQL
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Write three orders to a temporary Parquet file and serve the two paid orders
 over a local gRPC connection. The clients need just the server address and
 the report's SQL text. The file stays with the server.

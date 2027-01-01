@@ -5,6 +5,8 @@ description: "Run one binary Substrait plan over the same Arrow file in Velox an
 
 # Run one order query in two engines
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 The report asks for the next three approved orders after the highest score.
 Bonn and Oslo tie, so the order ID breaks the tie. Tokyo has a missing score
 and sorts last. The score stays out of the report.

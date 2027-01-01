@@ -5,6 +5,8 @@ description: "Publish Delta orders through XTable and Unity Catalog, share both 
 
 # Replay a Delta and Iceberg publication
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 A supplier renames `units` to `qty`. Its Iceberg snapshot ID stays the same.
 Yesterday’s report needs the original column name, and today’s pipeline needs
 the new one. Save a publication when the report runs, then use it to reopen

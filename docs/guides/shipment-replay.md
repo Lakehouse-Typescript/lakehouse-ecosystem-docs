@@ -5,6 +5,8 @@ description: "Give Airflow workers a versioned S3 receipt for a Daft Arrow strea
 
 # Replay a shipment export
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 At the daily close, one worker exports shipments for a warehouse report and a
 similarity search. Another job replaces `exports/latest.arrows` before either
 reader starts. The report and the index still need the first five shipments.

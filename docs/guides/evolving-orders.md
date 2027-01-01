@@ -5,6 +5,8 @@ description: "Upgrade Avro events with Camel, replay Kafka into Delta and embedd
 
 # Replay orders across schema versions
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Two producers update order `9007199254740993`. The first calls its customer
 `buyer`. The second calls it `customer` and supplies a currency. One Kafka
 consumer needs to keep the full history and serve the latest order by ID.

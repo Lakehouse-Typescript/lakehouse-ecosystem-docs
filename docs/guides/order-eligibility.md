@@ -5,6 +5,8 @@ description: "Filter a versioned export, calculate a share per order and check l
 
 # Check order eligibility and live features
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Six orders arrive in an HTTP export. Two entries in the blocklist refer to
 the same account, and one order has a guest checkout. The report keeps five
 eligible orders and checks the values served to the dispatch application.

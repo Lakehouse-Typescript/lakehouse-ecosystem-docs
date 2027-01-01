@@ -1,5 +1,7 @@
 # Lakehouse recovery check
 
+[Project overview](../../README.md) · [Quick start](../../README.md#quick-start) · [Features](../../FEATURES.md) · [Guide](../../GUIDE.md)
+
 This local check sends 60,000 orders through Kafka, writes bronze and silver
 Iceberg tables, and restarts the consumers after three forced exits. It checks
 every order, partition offset, and customer-minute window, then rebuilds the

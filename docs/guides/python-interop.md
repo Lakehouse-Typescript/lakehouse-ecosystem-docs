@@ -5,6 +5,8 @@ description: "Check Apache Iceberg, Delta Lake, Arrow Flight, and Kafka interope
 
 # Use external Python clients
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 The catalog and data packages include independent-client workflows for
 PyIceberg, PyArrow, DuckDB, delta-rs, and librdkafka. These checks exercise
 format and protocol boundaries through actual client libraries.

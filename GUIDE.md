@@ -1,6 +1,6 @@
 # Lakehouse workflows and package development
 
-[Project overview and quick start](README.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [Features](FEATURES.md)
 
 - [Verify example results](#verify-example-results)
 - [Guides](#guides)
@@ -155,6 +155,19 @@ helps users complete. Link the package name to its quick start and the
 command or example to the matching README section.
 
 ## Check a public API before release
+
+To draft a changelog, compare two built directories of the same npm package.
+Each directory should include its manifest, declarations and type dependencies.
+
+```sh
+npm run --silent diff:api -- ./previous/package ./candidate/package > api-changes.md
+```
+
+The report groups added, changed and removed ESM entry points and exported
+declarations. It follows re-exports and ignores comment edits. Review each
+signature change for its effect on callers, then add a migration example to
+the release notes. The consumer checks below cover runtime behavior and
+type relationships that require compiling a caller.
 
 Run these checks locally with archives from `npm pack`. Supply a named entry
 for each adapter you want to load. Include its optional provider in the

@@ -5,6 +5,8 @@ description: "Connect lakehouse-mcp to an Iceberg REST catalog, inspect schemas 
 
 # Explore Iceberg with MCP
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Use `lakehouse-mcp` to let an MCP client discover Iceberg tables, inspect
 schemas and snapshots, and run bounded read-only queries. The server uses
 `iceberg-typescript` for the catalog and `iceberg-sql` for queries.

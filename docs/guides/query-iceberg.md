@@ -5,6 +5,8 @@ description: "Choose an Iceberg SQL engine, register a table, and refresh its sn
 
 # Query and refresh Iceberg tables
 
+[Task index](../tasks.md) · [Package map](../packages.md) · [Compatibility](../compatibility.md)
+
 Use [`iceberg-typescript`](https://github.com/Lakehouse-Typescript/iceberg-typescript#quickstart)
 to define a schema, write rows, and scan table snapshots. To share a catalog
 across applications, run [`iceberg-catalog`](https://github.com/Lakehouse-Typescript/iceberg-catalog#quick-start)
