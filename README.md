@@ -2,7 +2,7 @@
 
 Follow an order from a Kafka topic to a sales report, or read the same table from Go, TypeScript and C#. These local examples show how Apache Iceberg, Delta Lake, Spark SQL and other packages work together.
 
-Node.js 22.15+ · [Quick start](#quick-start) · [Find a command](#find-a-command) · [Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/GUIDE.md)
+Node.js 22.15+ · [Quick start](#quick-start) · [Try a local package](#try-a-local-package) · [Find a command](#find-a-command) · [Package map](docs/packages.md) · [Task index](docs/tasks.md) · [Features](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/GUIDE.md)
 
 ## Quick start
 
@@ -40,6 +40,19 @@ For examples with a `run-local.sh` helper, run `npm ci` in the listed sibling ch
 | [Reopen a report after an S3 overwrite](docs/guides/snapshot-query.md) | A worker reopens the original Parquet and Arrow objects and joins three orders through MCP. |
 | [Replay a Delta and Iceberg publication](docs/guides/publication-replay.md) | Both readers reopen a saved version after a column rename and resume from a Lakeflow checkpoint. |
 | [Replay a shipment export](docs/guides/shipment-replay.md) | A versioned S3 receipt lets Doris and Lance recover the original five shipments after a new upload. |
+
+## Try a local package
+
+Use a checkout to try a change before it reaches npm. With `arrow-typescript` next to this repository, run these commands from the documentation root.
+
+```sh
+app=$(mktemp -d)
+(cd ../arrow-typescript && npm install && npm pack --silent --pack-destination "$app")
+npm --prefix "$app" install "$app"/*.tgz
+(cd "$app" && node --input-type=module -e "import { tableFromArrays } from 'arrow-typescript'; console.log(tableFromArrays({ id: [1, 2] }).numRows)")
+```
+
+The temporary app loads the packed library and prints `2`, the number of rows in the table. Use `npm run check:packages -- "$app"/*.tgz` to check the dependency tree and imports. For a pipeline with several local builds, [pack the projects together](docs/guides/independent-packages.md#try-local-builds).
 
 ## Find a command
 

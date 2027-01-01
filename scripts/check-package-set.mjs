@@ -1,14 +1,16 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { publicTypeEntries, publicTypePeers } from './public-types.mjs';
 
 const { values, positionals } = parseArgs({
   options: {
     individual: { type: 'boolean' },
     metadata: { type: 'boolean' },
     types: { type: 'boolean' },
+    'all-types': { type: 'boolean' },
     'strict-api': { type: 'boolean' },
     'timeout-ms': { type: 'string', default: '600000' },
     entry: { type: 'string', multiple: true, default: [] },
@@ -22,6 +24,8 @@ if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2_147_483_647) {
 }
 const archives = new Map();
 const manifests = new Map();
+const typeEntries = new Map();
+const typePeers = new Map();
 for (const file of positionals) {
   const path = resolve(file);
   const manifest = JSON.parse(execFileSync('tar', ['-xOzf', path, 'package/package.json']));
@@ -29,10 +33,23 @@ for (const file of positionals) {
   if (!name || archives.has(name)) throw new Error(`Missing or duplicate package name in ${file}`);
   archives.set(name, 'file:' + path);
   manifests.set(name, manifest);
+  if (values['all-types']) {
+    const files = execFileSync('tar', ['-tzf', path], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+      .split('\n').map(file => file.replace(/^package\//, './'));
+    typeEntries.set(name, publicTypeEntries(manifest, files));
+    const declarations = files.filter(file => /\.d\.[cm]?ts$/.test(file));
+    if (manifest.peerDependenciesMeta && declarations.length) {
+      const paths = declarations.map(file => 'package/' + file.slice(2));
+      const source = execFileSync('tar', ['-xOzf', path, '--', ...paths], {
+        encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+      });
+      typePeers.set(name, publicTypePeers(manifest, source));
+    }
+  }
 }
 
 const strictApi = values['strict-api'];
-const types = strictApi || values.types;
+const types = strictApi || values.types || values['all-types'];
 const entries = [...new Set(values.entry)];
 for (const entry of entries) {
   if (![...archives.keys()].some(name => entry.startsWith(name + '/')) ||
@@ -42,7 +59,8 @@ for (const entry of entries) {
 }
 
 function check(dependencies) {
-  const cwd = mkdtempSync(join(tmpdir(), 'lakehouse-consumer-'));
+  const directory = mkdtempSync(join(tmpdir(), 'lakehouse-consumer-'));
+  const cwd = join(directory, 'consumer');
   const roots = Object.keys(dependencies);
   const typedFixtures = [];
   const engines = [
@@ -65,6 +83,7 @@ function check(dependencies) {
     : run('npm', args);
   try {
     const devDependencies = types ? { typescript: 'latest', '@types/node': 'latest' } : {};
+    mkdirSync(cwd);
     const pairedPubSub = strictApi && roots.includes('airbyte-typescript') && roots.includes('debezium');
     // Exercise declaration resolution with the optional SDK actually installed.
     if (pairedPubSub) devDependencies['@google-cloud/pubsub'] = '^6.5.0';
@@ -142,12 +161,33 @@ function check(dependencies) {
         'unity-catalog', 'delta-typescript', 'daft-typescript', 'duckdb-typescript', 'ossie-typescript', 'pandas-typescript',
       ]);
       fixture('check-range-readers.mjs', ['arrow-typescript', 'avro-type', 'parquet-typescript']);
+      fixture('check-delta-limits.mjs', ['delta-typescript', 'parquet-typescript']);
+      fixture('check-sql-results.mts', ['iceberg-sql', 'spark-sql']);
+      fixture('check-query-types.mts', [
+        'iceberg-sql', 'spark-sql', 'daft-typescript', 'pandas-typescript',
+      ]);
       fixture('check-storage-roundtrip.mjs', ['arrow-typescript', 'avro-type', 'parquet-typescript',
         'iceberg-typescript', 'hadoop-typescript', 's3-typescript', 'iceberg-sql', 'spark-sql']);
       for (const name of ['iceberg-sql', 'spark-sql']) {
         if (!roots.includes(name)) continue;
         copyFileSync(new URL('./check-sql-limits.mjs', import.meta.url), join(cwd, 'sql.mjs'));
         run(process.execPath, ['sql.mjs', name], 'inherit');
+      }
+    }
+    if (values['all-types']) {
+      // Resolve optional SDKs from a parent project so their own peers stay
+      // separate from the runtime install shared by all supplied packages.
+      const peers = {};
+      for (const [name, range] of roots.flatMap(root => typePeers.get(root) ?? [])) {
+        if (!existsSync(join(cwd, 'node_modules', name, 'package.json'))) {
+          peers[name] ??= range;
+        }
+      }
+      if (Object.keys(peers).length) {
+        writeFileSync(join(directory, 'package.json'), JSON.stringify({ private: true, dependencies: peers }));
+        npm('--prefix', directory, 'install', '--ignore-scripts', '--strict-peer-deps', '--legacy-peer-deps=false',
+          '--force=false', '--no-audit', '--no-fund');
+        npm('--prefix', directory, 'ls', '--all');
       }
     }
     if (types) {
@@ -246,12 +286,18 @@ function check(dependencies) {
       const imports = names.map((name, i) => name.endsWith('.json')
         ? `import pkg${i} from ${JSON.stringify(name)} with { type: "json" }; void pkg${i};`
         : `import * as pkg${i} from ${JSON.stringify(name)}; void pkg${i};`);
-      writeFileSync(join(cwd, 'consumer.mts'), [...imports, ...cases].join('\n'));
+      const additional = roots.flatMap(name => typeEntries.get(name) ?? []).filter(entry => !names.includes(entry));
+      const declarations = additional.map((entry, i) => `import type * as api${i} from ${JSON.stringify(entry)};`);
+      writeFileSync(join(cwd, 'consumer.mts'), [...imports, ...declarations, ...cases].join('\n'));
       run(process.execPath, [
         join(cwd, 'node_modules/typescript/bin/tsc'), '--noEmit', '--strict',
-        ...(strictApi ? ['--exactOptionalPropertyTypes', '--noUncheckedIndexedAccess', '--skipLibCheck', 'false'] : []),
+        ...(strictApi || values['all-types'] ? ['--exactOptionalPropertyTypes', '--noUncheckedIndexedAccess', '--skipLibCheck', 'false'] : []),
+        ...(values['all-types'] ? ['--verbatimModuleSyntax'] : []),
         '--module', 'nodenext', '--resolveJsonModule', '--target', 'es2023', '--types', 'node', 'consumer.mts', ...typedFixtures,
       ], 'inherit');
+      if (values['all-types']) {
+        console.log('PASS', additional.length, 'additional public type imports');
+      }
     }
     if (['spark-typescript', 'spark-sql', 'delta-typescript', 'xtable-typescript',
       'iceberg-typescript'].every(name => Object.hasOwn(dependencies, name))) {
@@ -261,7 +307,7 @@ function check(dependencies) {
     }
     console.log('PASS', names.join(', '));
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    rmSync(directory, { recursive: true, force: true });
   }
 }
 

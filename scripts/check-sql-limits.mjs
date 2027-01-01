@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
 
 const name = process.argv[2];
-const { SqlSession, namedRows } = await import(name);
+const { SqlSession, isSqlLimitError, namedRows } = await import(name);
 const sql = 'SELECT 1 AS id UNION ALL SELECT 2 AS id';
+
+const session = new SqlSession({ limits: { maxCollectedRows: 1 } });
+assert.equal(await session.scalar('SELECT COUNT(*) FROM (VALUES (1), (2)) t'), 2n);
+assert.equal(await session.scalar('SELECT NULL'), null);
+await assert.rejects(session.scalar(sql), { sqlCode: 'CARDINALITY_VIOLATION' });
+const preview = await session.preview(sql, { limit: 1 });
+assert.deepEqual(await Array.fromAsync(namedRows(preview)), [{ id: 1 }]);
+assert.equal(preview.truncated, true);
+assert.equal((await session.preview('SELECT 1', { limit: 1 })).truncated, false);
+await assert.rejects(session.preview(sql, { limit: 2 }), error => {
+  assert.ok(isSqlLimitError(error, 'maxCollectedRows'));
+  assert.equal(error.unit, 'rows');
+  assert.equal(error.actual, 2);
+  return true;
+});
+console.log('PASS', name, 'scalar values, exact previews and typed collection limits');
 
 for (const method of ['query', 'stream', 'streamBatches']) {
   async function read(options, maxResultRows) {
@@ -21,11 +37,19 @@ for (const method of ['query', 'stream', 'streamBatches']) {
   await assert.rejects(read({}, 1), over);
   const limits = { maxResultRows: 1 };
   await assert.rejects(read({ access: 'restricted', limits }, 3), over);
-  const full = read({ access: 'full', limits }, 3);
-  if (method === 'query') await assert.rejects(full, over);
-  else assert.equal(await full, 2);
+  await assert.rejects(read({ access: 'full', limits }, 3), over);
+  const collected = read({ limits: { maxCollectedRows: 1 } }, 2);
+  if (method === 'query') {
+    await assert.rejects(collected, { ...over, limitName: 'maxCollectedRows' });
+  } else {
+    assert.equal(await collected, 2);
+  }
 }
-console.log('PASS', name, 'row limits across query, stream and streamBatches');
+const bounded = new SqlSession({ limits: { maxCollectedRows: 3, maxResultRows: 1 } });
+assert.equal(bounded.limits.configured.maxCollectedRows, 3);
+assert.equal(bounded.limits.effective.maxCollectedRows, 1);
+await assert.rejects(bounded.explainAnalyze(sql), { limitName: 'maxResultRows', limit: 1 });
+console.log('PASS', name, 'row limits across collected, streamed, batched and analyzed results');
 
 for (const method of ['query', 'stream', 'streamBatches']) {
   const session = new SqlSession();

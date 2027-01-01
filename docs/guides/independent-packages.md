@@ -42,6 +42,20 @@ together, verifies a single copy of each supplied package, type-checks the
 public calls and runs the matching workflows. For the example above, look
 for `PASS duckdb-typescript query results in pandas including empty results`.
 
+Use `--all-types` to check the root and public TypeScript subpaths in each
+archive, including wildcard exports such as Kafka protocol modules. The checker
+compiles type-only imports for the extra modules. It installs optional SDKs
+referenced by the declarations in a separate temporary project. Add `--entry`
+for each subpath you also want to load at runtime.
+
+For a local `parquet-typescript` build, supply its companion `arrow-typescript`
+archive with `--all-types`. The optional Parquet Arrow adapter imports
+`arrow-typescript/geo`. Use an Arrow build that exports this subpath.
+
+```sh
+npm run check:packages -- --all-types "$archives"/*.tgz
+```
+
 To try the JavaScript snippets, install the selected archives in your own
 project with `npm install "$archives"/*.tgz` and save each snippet as an
 `.mjs` file. Run it with Node.js.
@@ -127,6 +141,22 @@ console.log(metadata.name, metadata.version)
 CommonJS applications can use `require('duckdb-typescript/package.json')`.
 For a set of local archives, add `--metadata` to the checker to verify both import styles.
 
+## Update TypeScript callers
+
+When upgrading a group of packages, check the columns, result types and
+adapter methods your application uses. These patterns keep the compiler's
+view of each value aligned with the data it receives.
+
+| API | How to update a caller |
+| --- | --- |
+| Spark SQL, Iceberg SQL, Parquet, XTable and Fluss | Include every field you read in the projection. Use `as const` for reusable lists and check fields chosen at runtime. |
+| Arrow and LakeTypes | Keep schema fields in order. Use `RecordOf<typeof columns, 'json'>` for LakeTypes JSON output and `RecordOf<typeof columns>` for decoded rows. |
+| ClickHouse and Timeplus | Check `result.kind === 'command'` before using `rowsAffected`. Pass a literal Timeplus `rowMode` or narrow each row with `Array.isArray`. |
+| Lakebranch | Supply `after` for inserts, `before` for deletes and both rows for updates. |
+| Zerobus and Tableflow | Pass a target name from the bus configuration. Include `topic` and `format` in materializer metric labels. |
+| Delta on Google Cloud Storage | Keep your SDK client for provider-specific operations. Pass the same client to `GcsStorage` for table operations. |
+| Redis and Unity Catalog | Read replies by their input positions. Build grant changes with mutable arrays, then pass the finished arrays as readonly inputs. |
+
 ## Read a file by range
 
 OpenDAL provides the file size and reads exact byte ranges. This example
@@ -155,10 +185,46 @@ that same object. Keep the operator open through the last read. A backend
 with version selection can pin a version. Keep the file stable for backends
 that rely on modification times or provide size alone.
 
+When a reader reaches a budget, use its error guard and check `limitName`
+to find the setting. Arrow, Avro, Iceberg, Parquet and Delta expose the
+measurement as `actual`, `limit` and `unit`. The `resource` field supplies
+a display label. Internal ceilings and older readers may leave `limitName`
+unset. Pass asynchronous Avro record decoders to `streamAvro()` and
+synchronous decoders to `readAvro()`.
+
 ## Keep query columns
 
 Pass the full query result to the dataframe. The selected names and their
 order come from the result columns, including when a filter selects zero rows.
+
+In `iceberg-sql` and `spark-sql`, use SQL `LIMIT` to return a page of rows.
+Set `maxResultRows` to raise a limit error when a read exceeds its budget,
+including streams, batches and analyzed queries. For the previous full-session
+behavior that bounded only `query()`, move that setting to `maxCollectedRows`.
+Inspect `session.limits.effective` to see which ceilings apply.
+
+For a sample, pass the result of `session.preview(sql, { limit: 25 })`
+directly to `fromQueryResult()`. Its `truncated` flag tells you whether a
+26th row was available. Allow that extra row in `maxResultRows`. Use
+`session.scalar('SELECT COUNT(*) FROM orders')` for an exact count as a
+JavaScript `bigint`.
+
+Each engine supports its own SQL value types. To share a preview across
+both, use `satisfies` so TypeScript keeps the specific parameter types.
+
+```ts
+import { SqlSession, type QueryPreviewOptions } from 'iceberg-sql'
+import { SqlSession as SparkSession, type QueryPreviewOptions as SparkPreviewOptions } from 'spark-sql'
+
+const options = {
+  limit: 1, maxResultRows: 2, parameters: [9007199254740993n],
+} satisfies QueryPreviewOptions & SparkPreviewOptions
+
+for (const session of [new SqlSession(), new SparkSession()]) {
+  const page = await session.preview('SELECT $1 AS id UNION ALL SELECT $1 AS id', options)
+  console.log(page.rows, page.truncated) // [[9007199254740993n]], true
+}
+```
 
 ```js
 import { DuckDB } from 'duckdb-typescript'
@@ -180,9 +246,34 @@ name and uses `await frame.collect()` to read records. Give each selected
 column a unique alias. Both frames use their own type inference. Keep the
 original result for SQL type details such as decimal scale.
 
+For positional rows, keep the columns and values together in a TypeScript
+tuple. Both frames infer the field names and the value type at each position.
+Each fixed name stays required. A name chosen at runtime adds an optional
+property. Check for `undefined` to distinguish an omitted field from a SQL
+`null`.
+
+```ts
+import { fromQueryResult } from 'pandas-typescript'
+
+const orders = fromQueryResult({
+  columns: ['id', { name: 'item' }],
+  rows: [[9007199254740993n, 'tea'], [2n, null]],
+} as const)
+const id: bigint | null = orders.get('id').iat(0)
+const item: string | null = orders.row(1).item
+```
+
 For a subset of fields, both SQL sessions expose `namedRows`. For example,
 `namedRows(result, { columns: ['id'] })` reads just the identifier vector
-from each columnar batch.
+from each columnar batch. For typed rows, use `NamedRowOf<typeof result>`
+from the engine package to share the inferred record type.
+
+Both frames preserve the names you select explicitly. In
+`orders.select(["id", ...names])`, `id` stays required even when `names`
+is empty. Give a stored result the type
+`QueryResult<readonly [bigint, string | null], readonly ["id", "item"]>`
+to keep this information across function boundaries. Daft accepts the same
+two type arguments on `QueryStream`.
 
 With Spark SQL or Iceberg SQL, Daft also accepts
 `fromQueryStream(options => session.stream(sql, options))`. Each action

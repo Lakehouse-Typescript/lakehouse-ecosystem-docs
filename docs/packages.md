@@ -65,16 +65,25 @@ For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 | Package | What to try | Command or example |
 | --- | --- | --- |
 | [`airbyte-typescript`](https://github.com/Lakehouse-Typescript/airbyte-typescript#quick-start) | Sync records between connectors | [`airbyte`](https://github.com/Lakehouse-Typescript/airbyte-typescript#command-line) |
+| [`automq-typescript`](https://github.com/Lakehouse-Typescript/automq-typescript#try-a-restart) | Resume a Kafka broker from a shared log | [`automq-typescript`](https://github.com/Lakehouse-Typescript/automq-typescript#start-a-kafka-endpoint) |
 | [`beam-typescript`](https://github.com/Lakehouse-Typescript/beam-typescript#quick-start) | Group events and update late totals | [Example](https://github.com/Lakehouse-Typescript/beam-typescript#resume-a-file-pipeline) |
 | [`camel-typescript`](https://github.com/Lakehouse-Typescript/camel-typescript#quick-start) | Route messages through integration steps | [`camel-ts`](https://github.com/Lakehouse-Typescript/camel-typescript#command-line) |
 | [`chronon-typescript`](https://github.com/Lakehouse-Typescript/chronon-typescript#quick-start) | Calculate features at observation time | [`chronon`](https://github.com/Lakehouse-Typescript/chronon-typescript#command-line) |
 | [`debezium`](https://github.com/Lakehouse-Typescript/debezium#quick-start) | Capture database changes and save offsets | [`debezium`](https://github.com/Lakehouse-Typescript/debezium#command-line) |
+| [`fluss-typescript`](https://github.com/Lakehouse-Typescript/fluss-typescript#try-an-order-update) | Read order updates from a snapshot cursor | [`fluss-typescript`](https://github.com/Lakehouse-Typescript/fluss-typescript#run-the-service) |
+| [`iggy-typescript`](https://github.com/Lakehouse-Typescript/iggy-typescript#try-it-locally) | Resume an event stream at the next offset | [`iggy-typescript`](https://github.com/Lakehouse-Typescript/iggy-typescript#run-the-server) |
 | [`kafka-platform`](https://github.com/Lakehouse-Typescript/kafka-platform#quick-start) | Run a Kafka broker and exchange records | [`kafka-server`, `kafka-topics`](https://github.com/Lakehouse-Typescript/kafka-platform#command-line) |
 | [`lakehouse-kafka`](https://github.com/Lakehouse-Typescript/lakehouse-kafka#quick-start-iceberg) | Write Kafka records to Iceberg and Delta | [Example](https://github.com/Lakehouse-Typescript/lakehouse-kafka#check-a-restart) |
 | [`nats-typescript`](https://github.com/Lakehouse-Typescript/nats-typescript#try-it-locally) | Publish messages and resume JetStream consumers | [`nats-typescript`](https://github.com/Lakehouse-Typescript/nats-typescript#command-line) |
+| [`olake-typescript`](https://github.com/Lakehouse-Typescript/olake-typescript#try-a-restart) | Replicate SQLite changes to Iceberg | [`olake`](https://github.com/Lakehouse-Typescript/olake-typescript#copy-a-table-from-the-cli) |
+| [`pulsar-typescript`](https://github.com/Lakehouse-Typescript/pulsar-typescript#try-a-restart) | Redeliver an unacknowledged order after restart | [`pulsar-typescript`](https://github.com/Lakehouse-Typescript/pulsar-typescript#start-the-broker) |
 | [`rabbitmq-typescript`](https://github.com/Lakehouse-Typescript/rabbitmq-typescript#quick-start) | Publish and consume AMQP messages | [Example](https://github.com/Lakehouse-Typescript/rabbitmq-typescript#compare-delivery-after-a-restart) |
+| [`redpanda-typescript`](https://github.com/Lakehouse-Typescript/redpanda-typescript#try-it-locally) | Read committed events after a leader change | [`redpanda-typescript`](https://github.com/Lakehouse-Typescript/redpanda-typescript#start-a-server) |
+| [`rocketmq-typescript`](https://github.com/Lakehouse-Typescript/rocketmq-typescript#try-a-payment-recovery) | Recover a payment and retry delivery | [`rocketmq-typescript`](https://github.com/Lakehouse-Typescript/rocketmq-typescript#run-a-broker) |
 | [`seatunnel-typescript`](https://github.com/Lakehouse-Typescript/seatunnel-typescript#quick-start) | Validate and run a data transfer job | [`seatunnel-ts`](https://github.com/Lakehouse-Typescript/seatunnel-typescript#command-line) |
+| [`sling-typescript`](https://github.com/Lakehouse-Typescript/sling-typescript#try-it-locally) | Load CSV changes into SQLite and export Parquet | [`sling`](https://github.com/Lakehouse-Typescript/sling-typescript#use-the-cli) |
 | [`tableflow`](https://github.com/Lakehouse-Typescript/tableflow#quick-start) | Materialize a Kafka topic as a table | [`tableflow`](https://github.com/Lakehouse-Typescript/tableflow#command-line) |
+| [`transferia-typescript`](https://github.com/Lakehouse-Typescript/transferia-typescript#try-a-restart) | Resume a transfer midway through a message | [`transferia`](https://github.com/Lakehouse-Typescript/transferia-typescript#transfer-a-snapshot-and-its-changes) |
 | [`zerobus-typescript`](https://github.com/Lakehouse-Typescript/zerobus-typescript#quick-start) | Ingest records over HTTP and gRPC | [`zerobus`](https://github.com/Lakehouse-Typescript/zerobus-typescript#command-line) |
 
 ### Workflows, recovery and maintenance
@@ -82,6 +91,7 @@ For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 | Package | What to try | Command or example |
 | --- | --- | --- |
 | [`airflow-typescript`](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) | Schedule a DAG and inspect its tasks or [add a provider](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) | [`airflow`](https://github.com/Lakehouse-Typescript/airflow-typescript#command-line) |
+| [`bruin-typescript`](https://github.com/Lakehouse-Typescript/bruin-typescript#run-an-orders-pipeline) | Run a DuckDB pipeline and check order totals | [`bruin-ts`](https://github.com/Lakehouse-Typescript/bruin-typescript#install-from-source) |
 | [`enzyme-typescript`](https://github.com/Lakehouse-Typescript/enzyme-typescript#quick-start) | Refresh a materialized view incrementally | [`enzyme`](https://github.com/Lakehouse-Typescript/enzyme-typescript#command-line) |
 | [`flink-typescript`](https://github.com/Lakehouse-Typescript/flink-typescript#quick-start) | Process event streams with keyed state | [Example](https://github.com/Lakehouse-Typescript/flink-typescript#recover-a-running-total) |
 | [`lakebranch`](https://github.com/Lakehouse-Typescript/lakebranch-typescript#quick-start) | Review changes across Iceberg and Delta | [`lakebranch`](https://github.com/Lakehouse-Typescript/lakebranch-typescript#command-line) |

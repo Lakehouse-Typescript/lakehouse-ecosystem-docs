@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { openIPCFileAsync, tableFromArrays, tableToIPC } from 'arrow-typescript';
-import { streamAvro, writeAvro } from 'avro-type';
-import { streamParquet, writeParquet } from 'parquet-typescript';
+import { isIPCReadLimitError, openIPCFileAsync, tableFromArrays, tableToIPC } from 'arrow-typescript';
+import { isAvroReadLimitError, streamAvro, writeAvro } from 'avro-type';
+import { isParquetReadLimitError, streamParquet, writeParquet } from 'parquet-typescript';
 
 const id = 9007199254740993n;
 const arrow = tableToIPC(tableFromArrays({ id: BigInt64Array.of(id) }), 'file');
@@ -9,18 +9,31 @@ const avro = writeAvro('long', [id]);
 const parquet = writeParquet([{ name: 'id', type: 'long', required: true }], [{ id }]);
 
 const readers = [
-  [arrow, async (source, options) => {
-    const file = await openIPCFileAsync(source, options);
-    return (await file.readBatch(0)).toArray();
-  }],
-  [avro, async (source, options) => {
-    const values = await Array.fromAsync(streamAvro(source, options));
-    return values.map(id => ({ id }));
-  }],
-  [parquet, (source, options) => Array.fromAsync(streamParquet(source, options))],
+  {
+    bytes: arrow,
+    async read(source, options) {
+      const file = await openIPCFileAsync(source, options);
+      return (await file.readBatch(0)).toArray();
+    },
+    ceiling: { maxMetadataBytes: 1 }, matches: isIPCReadLimitError, limitName: 'maxMetadataBytes',
+  },
+  {
+    bytes: avro,
+    async read(source, options) {
+      const values = await Array.fromAsync(streamAvro(source, options));
+      return values.map(id => ({ id }));
+    },
+    ceiling: { maxHeaderBytes: 1 }, matches: isAvroReadLimitError, limitName: 'maxHeaderBytes',
+  },
+  {
+    bytes: parquet,
+    read: (source, options) => Array.fromAsync(streamParquet(source, options)),
+    ceiling: { readLimits: { parquetFooterBytes: 1 } },
+    matches: isParquetReadLimitError, limitName: 'parquetFooterBytes',
+  },
 ];
 
-for (const [bytes, read] of readers) {
+for (const { bytes, read } of readers) {
   const controller = new AbortController();
   const reason = new Error('preview stopped');
   const interrupted = {
@@ -67,3 +80,15 @@ for (const [bytes, read] of readers) {
   }
 }
 console.log('PASS Arrow, Avro and Parquet range reads, exact integers and cancellation');
+
+for (const { bytes, read, ceiling, matches, limitName } of readers) {
+  await assert.rejects(read(bytes, ceiling), error => {
+    assert.ok(matches(error));
+    assert.equal(error.limitName, limitName);
+    assert.equal(error.unit, 'bytes');
+    assert.equal(error.limit, 1);
+    assert.ok(error.actual > error.limit);
+    return true;
+  });
+}
+console.log('PASS Arrow, Avro and Parquet identify the byte budget that stopped a read');
