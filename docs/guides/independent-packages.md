@@ -91,6 +91,28 @@ The example slices an Arrow IPC table and sends the selected values through
 an Avro array of longs and a Protobuf repeated int64 field. It checks both
 signed 64-bit limits and `9007199254740993n` after each decoding step.
 
+### Exchange a PyArrow ledger
+
+Run this example from the documentation checkout with Node.js 22.19 or later,
+Python with PyArrow, and build dependencies installed in the sibling
+`arrow-typescript`, `ducklake-typescript`, `spark-sql`, `iceberg-sql` and
+`trino-typescript` checkouts.
+
+```sh
+bash examples/arrow-ledger/run-local.sh
+```
+
+Set `PYTHON` to select a virtual environment's interpreter and `WORKSPACE`
+to select a directory of sibling checkouts. The script packs the five
+libraries and installs the archives with Apache Arrow JS in a temporary
+directory. PyArrow writes two record batches to both a file and a stream.
+
+Look for four `PASS` lines. Each reader sends the same three rows through
+DuckLake, Spark SQL, Iceberg SQL and Trino. All four preserve adjacent IDs above JavaScript's safe
+integer range, a signed 38-digit decimal and nulls. DuckLake, Spark SQL and Iceberg SQL check
+that two instants a nanosecond apart remain distinct after reading the
+`Asia/Tokyo` timestamp column.
+
 ## Check CSV data
 
 Luovell writes four records, including multiline text and large identifiers.
@@ -121,6 +143,21 @@ its response stream after the last record. The example supplies its own
 provider and runs entirely on the local machine.
 
 ## Exchange RGBA frames
+
+To check a local graphics stack, pack the sibling builds together. The
+combined install resolves the Skia and text layout peers from your archives.
+
+```sh
+graphics=$(mktemp -d)
+for repo in skia-typescript text-layout-typescript filter-effects-typescript pdf-typescript svg-typescript canvas-typescript; do
+  (cd "../$repo" && npm pack --pack-destination "$graphics") || exit 1
+done
+npm run check:packages -- --strict-api --all-types "$graphics"/*.tgz
+```
+
+The check compares opaque, translucent and transparent pixels from an SVG
+with the Skia image, loads its PNG into an offset Canvas region and reads
+the pixels again after a second PNG round trip.
 
 The checker renders a transparent scene with Blender and decodes the PNG
 with Skia. OpenCV and ImageMagick exchange pixels through the same

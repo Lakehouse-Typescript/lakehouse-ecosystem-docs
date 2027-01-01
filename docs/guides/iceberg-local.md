@@ -73,3 +73,28 @@ Run either reader again to inspect the same snapshot. Keep the warehouse
 at its original path while using it, since the metadata records file locations.
 When you finish, the temporary directory in `$demo` holds the example files
 and the local npm installation.
+
+## Exchange tables in both directions
+
+Use Node.js 24 and the .NET 10 SDK with a sibling `iceberg-csharp` checkout.
+After installing the TypeScript archive above, run the exchange in the same shell.
+
+```sh
+cp "$example/exchange.mjs" "$demo/"
+node "$demo/exchange.mjs" "$root/iceberg-csharp"
+```
+
+C# writes Avro, Parquet and ORC tables for Iceberg versions 1, 2 and 3.
+TypeScript reads 45 historical snapshots, including a column addition,
+partition deletes, position deletes and deletion vectors. It checks row IDs,
+categories, decimal values and timestamps at each step.
+
+TypeScript then writes nine tables and the C# CLI checks the results. Each
+table contains adjacent 64-bit IDs, a null, Japanese text, a negative
+decimal with 38 digits and timestamps on both sides of the Unix epoch.
+The example uses `1969-12-31T23:59:58.999999Z` for all three formats.
+For instants in the final fractional second before 1970, choose Parquet
+or Avro to retain precision across Java ORC readers.
+
+Each format prints a confirmation after both directions pass. The example
+uses a fresh temporary warehouse and removes it when the run finishes.

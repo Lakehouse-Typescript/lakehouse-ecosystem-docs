@@ -44,12 +44,56 @@ export function publicTypeEntries({ name, exports = {} }, files) {
 }
 
 /** Optional SDKs referenced by declarations, plus their declared type packages. */
-export function publicTypePeers({ peerDependencies = {}, peerDependenciesMeta = {} }, declarations) {
+export function publicTypePeers({ name, peerDependencies = {}, peerDependenciesMeta = {} }, declarations) {
   const modules = new Set();
   for (const [, specifier] of declarations.matchAll(/(?:from\s+|import\s*(?:\(\s*)?|<reference\s+types=)['"]([^'"]+)['"]/g)) {
     const parts = specifier.split('/');
     modules.add(specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]);
   }
-  return Object.entries(peerDependencies).filter(([name]) =>
-    peerDependenciesMeta[name]?.optional && (modules.has(name) || name.startsWith('@types/')));
+  // Spark forwards its server adapters through spark-sql. Their SDK imports
+  // only appear in the second package's declarations.
+  const peers = [];
+  if (name === 'spark-typescript' && modules.has('spark-sql')) {
+    if (/from\s+['"]spark-sql\/connect['"]/.test(declarations)) { modules.add('ts-spark-connector'); }
+    if (/from\s+['"]spark-sql\/thrift['"]/.test(declarations)) { peers.push(['hive-driver', '>=1.0.1']); }
+  }
+  return peers.concat(Object.entries(peerDependencies).filter(([name]) =>
+    peerDependenciesMeta[name]?.optional && (modules.has(name) || name.startsWith('@types/'))));
+}
+
+/** Type-check calls with the producer's actual return type, including partial package sets. */
+export function arrowConsumerCases(roots) {
+  if (!roots.includes('arrow-typescript')) { return []; }
+  const calls = {
+    'ducklake-typescript': [
+      'declare const lake: import("ducklake-typescript").DuckLake;',
+      'await lake.createTableFromArrow("ledger", ipcTable);',
+      'await lake.appendArrow("ledger", ipcTable);',
+    ],
+    'trino-typescript': [
+      'declare const memory: import("trino-typescript").MemoryConnector;',
+      'memory.registerArrow("default", "ledger", ipcTable);',
+    ],
+    'spark-sql': ['(await import("spark-sql")).arrowSource(ipcTable);'],
+    'onnx-typescript': [
+      'const { createTableFeeds } = await import("onnx-typescript");',
+      'declare const model: Parameters<typeof createTableFeeds>[0];',
+      'createTableFeeds(model)(ipcTable);',
+    ],
+    'sklearn-typescript': [
+      'const { NamedTransformer, StandardScaler } = await import("sklearn-typescript");',
+      'new NamedTransformer(new StandardScaler(), ["cost"]).fitTransform(ipcTable);',
+    ],
+  };
+  const cases = roots.flatMap(name => Object.hasOwn(calls, name) ? calls[name] : []);
+  if (roots.includes('spark-sql') && roots.includes('iceberg-sql')) {
+    cases.push(
+      'const provider = (await import("spark-sql")).arrowSource(ipcTable);',
+      'new (await import("iceberg-sql")).SqlSession().register("ledger", provider);',
+    );
+  }
+  if (cases.length) {
+    cases.unshift('const ipcTable = (await import("arrow-typescript")).tableFromIPC(new Uint8Array());');
+  }
+  return cases;
 }

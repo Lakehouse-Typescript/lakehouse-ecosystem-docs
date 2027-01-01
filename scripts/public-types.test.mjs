@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { publicTypeEntries, publicTypePeers } from './public-types.mjs';
+import { arrowConsumerCases, publicTypeEntries, publicTypePeers } from './public-types.mjs';
 
 test('collect ESM types, sibling declarations and public wildcard modules', () => {
   const entries = publicTypeEntries({
@@ -41,4 +41,27 @@ test('install declared optional peers used by adapter declarations', () => {
   assert.deepEqual(publicTypePeers(manifest, declarations), [
     ['@cloud/sdk', '>=1'], ['db', '>=2'], ['@types/db', '>=3'],
   ]);
+});
+
+test('Spark server re-exports include the SDKs documented for each adapter', () => {
+  const manifest = {
+    name: 'spark-typescript',
+    peerDependencies: { 'ts-spark-connector': '>=3.5.1' },
+    peerDependenciesMeta: { 'ts-spark-connector': { optional: true } },
+  };
+  assert.deepEqual(publicTypePeers(manifest, "export * from 'spark-sql/connect';"),
+    [['ts-spark-connector', '>=3.5.1']]);
+  assert.deepEqual(publicTypePeers(manifest, 'export * from "spark-sql/thrift";'),
+    [['hive-driver', '>=1.0.1']]);
+  assert.deepEqual(publicTypePeers(manifest, "export * from 'spark-sql';"), []);
+});
+
+test('Arrow call checks select only the supplied consumers', () => {
+  assert.deepEqual(arrowConsumerCases(['trino-typescript']), []);
+  assert.deepEqual(arrowConsumerCases(['arrow-typescript']), []);
+  const source = arrowConsumerCases(['arrow-typescript', 'trino-typescript', 'spark-sql']).join('\n');
+  assert.match(source, /tableFromIPC/);
+  assert.match(source, /registerArrow/);
+  assert.match(source, /arrowSource/);
+  assert.doesNotMatch(source, /ducklake-typescript/);
 });

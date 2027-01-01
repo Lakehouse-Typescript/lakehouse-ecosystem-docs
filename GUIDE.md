@@ -187,6 +187,21 @@ optional properties and indexed access checks, and compiles invalid calls
 that TypeScript must reject. Each SQL package runs the same two-row fixture
 through collected results, streamed rows and streamed batches.
 
+For packages with explicit `module-sync` exports, the same command opens
+every concrete synchronous entry twice in fresh Node.js processes. One
+starts with `require()` and the other with `import()`. Both verify that the
+loaders share exported functions, objects and classes by identity.
+
+Pair `arrow-typescript` 0.3 or later with any of `ducklake-typescript`,
+`spark-sql`, `trino-typescript`, `onnx-typescript` and `sklearn-typescript`
+to exercise sliced run-end encoded columns in IPC files and streams. The
+checks cover adjacent 64-bit IDs, repeated nulls, two-row SQL pages and
+feature scaling. Trino and DuckLake read a signed decimal with 38 digits.
+DuckLake also verifies nanosecond instants. The checker compiles calls to
+each supplied consumer with the table type returned by `tableFromIPC`.
+[Exchange a PyArrow ledger](docs/guides/independent-packages.md#exchange-a-pyarrow-ledger)
+to compare both JavaScript readers on a Python producer's data.
+
 Include `arrow-typescript`, `avro-type` and `parquet-typescript` to check the
 same range adapter with all three formats. The check round-trips the exact
 integer `9007199254740993n`, simulates a short response and verifies that

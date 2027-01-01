@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { publicTypeEntries, publicTypePeers } from './public-types.mjs';
+import { arrowConsumerCases, publicTypeEntries, publicTypePeers } from './public-types.mjs';
 
 const { values, positionals } = parseArgs({
   options: {
@@ -73,6 +73,11 @@ function check(dependencies) {
     ? roots.filter(name => manifests.get(name).exports?.['./errors']).map(name => name + '/errors')
     : [];
   const names = [...new Set([...roots, ...requested, ...catalogs])];
+  const synchronous = strictApi ? roots.flatMap(name =>
+    Object.entries(manifests.get(name).exports ?? {})
+      .filter(([key, target]) => key.startsWith('.') && !key.includes('*') &&
+        typeof target?.['module-sync'] === 'string')
+      .map(([key]) => name + key.slice(1))) : [];
   const metadata = roots.filter(name => values.metadata ||
     (strictApi && manifests.get(name).exports?.['./package.json']));
   const run = (command, args, stdout = 'ignore') => execFileSync(command, args, {
@@ -102,11 +107,18 @@ function check(dependencies) {
     }
     copyFileSync(new URL('./check-imports.mjs', import.meta.url), join(cwd, 'check-imports.mjs'));
     writeFileSync(join(cwd, 'imports.json'), JSON.stringify({
-      names,
+      names, synchronous,
       metadata: metadata.map(name => [name, manifests.get(name).version]),
     }));
     if (catalogs.length) {
       copyFileSync(new URL('./check-error-guards.mjs', import.meta.url), join(cwd, 'check-error-guards.mjs'));
+    }
+    if (synchronous.length) {
+      copyFileSync(new URL('./check-module-sync.mjs', import.meta.url), join(cwd, 'check-module-sync.mjs'));
+      // Separate processes give each loader the first chance to initialize the package.
+      for (const first of ['require', 'import']) {
+        run(process.execPath, ['check-module-sync.mjs', first], 'inherit');
+      }
     }
     run(process.execPath, ['check-imports.mjs', ...catalogs], 'inherit');
     if (strictApi) {
@@ -123,9 +135,13 @@ function check(dependencies) {
       fixture('check-model-clients.mjs', [
         'ollama-typescript', 'litellm-typescript', 'langchain-typescript', 'vllm-typescript',
       ]);
+      fixture('check-svg-canvas.mjs', ['svg-typescript', 'skia-typescript', 'canvas-typescript']);
       fixture('check-media-pipeline.mjs', [
         'blender-typescript', 'skia-typescript', 'opencv-typescript', 'imagemagick-typescript', 'ffmpeg-typescript',
       ], ['cad-typescript']);
+      fixture('check-arrow-runs.mjs', ['arrow-typescript'], [
+        'ducklake-typescript', 'spark-sql', 'iceberg-sql', 'trino-typescript', 'onnx-typescript', 'sklearn-typescript',
+      ]);
       fixture('check-integer-codecs.mjs', ['arrow-typescript', 'avro-type', 'buffers-protocol']);
       fixture('check-column-lineage.mts', ['sqlglot-typescript', 'openlineage', 'marquez-typescript']);
       fixture('check-data-quality.mjs', [
@@ -191,7 +207,7 @@ function check(dependencies) {
       }
     }
     if (types) {
-      const cases = [];
+      const cases = strictApi ? arrowConsumerCases(roots) : [];
       if (strictApi && roots.includes('opendal-typescript')) {
         cases.push(
           'declare const storage: import("opendal-typescript").Operator;',
