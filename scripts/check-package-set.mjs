@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { arrowConsumerCases, publicTypeEntries, publicTypePeers } from './public-types.mjs';
+import { readPackageArchives } from './package-archives.mjs';
+import { arrowConsumerCases } from './public-types.mjs';
 
 const { values, positionals } = parseArgs({
   options: {
@@ -22,32 +23,7 @@ const timeout = Number(values['timeout-ms']);
 if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2_147_483_647) {
   throw new RangeError('Use an integer from 1 to 2147483647 for --timeout-ms');
 }
-const archives = new Map();
-const manifests = new Map();
-const typeEntries = new Map();
-const typePeers = new Map();
-for (const file of positionals) {
-  const path = resolve(file);
-  const manifest = JSON.parse(execFileSync('tar', ['-xOzf', path, 'package/package.json']));
-  const { name } = manifest;
-  if (!name || archives.has(name)) throw new Error(`Missing or duplicate package name in ${file}`);
-  archives.set(name, 'file:' + path);
-  manifests.set(name, manifest);
-  if (values['all-types']) {
-    const files = execFileSync('tar', ['-tzf', path], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
-      .split('\n').map(file => file.replace(/^package\//, './'));
-    typeEntries.set(name, publicTypeEntries(manifest, files));
-    const declarations = files.filter(file => /\.d\.[cm]?ts$/.test(file));
-    if (manifest.peerDependenciesMeta && declarations.length) {
-      const paths = declarations.map(file => 'package/' + file.slice(2));
-      const source = execFileSync('tar', ['-xOzf', path, '--', ...paths], {
-        encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
-      });
-      typePeers.set(name, publicTypePeers(manifest, source));
-    }
-  }
-}
-
+const { archives, manifests, typeEntries, typePeers } = readPackageArchives(positionals, values['all-types']);
 const strictApi = values['strict-api'];
 const types = strictApi || values.types || values['all-types'];
 const entries = [...new Set(values.entry)];

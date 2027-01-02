@@ -1,4 +1,4 @@
-# Lakehouse TypeScript
+# Lakehouse TypeScript - Data pipeline examples with Kafka, Iceberg and Spark
 
 Follow an order from a Kafka topic to a sales report, or read the same table from Go, TypeScript and C#. These local examples show how Apache Iceberg, Delta Lake, Spark SQL and other packages work together.
 
