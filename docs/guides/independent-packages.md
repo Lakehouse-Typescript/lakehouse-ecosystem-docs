@@ -23,7 +23,7 @@ install, build and release. The examples use public imports from local npm archi
 | [Keep 64-bit identifiers](#keep-64-bit-identifiers) | `arrow-typescript`, `avro-type`, `buffers-protocol` |
 | [Cache database rows](#cache-database-rows) | `mysql-database-typescript`, `mysql-protocol`, `redis-platform` |
 | [Stream a chat response](#stream-a-chat-response) | `ollama-typescript`, `langchain-typescript`, `litellm-typescript`, `vllm-typescript` |
-| [Exchange RGBA frames](#exchange-rgba-frames) | `blender-typescript`, `skia-typescript`, `opencv-typescript`, `imagemagick-typescript`, `ffmpeg-typescript`. Add `cad-typescript` to start with a solid part. |
+| [Exchange RGBA frames](#exchange-rgba-frames) | `blender-typescript`, `browser-typescript`, `opencv-typescript`, `imagemagick-typescript`, `ffmpeg-typescript`. Add `cad-typescript` to start with a solid part. |
 
 ## Try local builds
 
@@ -144,14 +144,13 @@ provider and runs entirely on the local machine.
 
 ## Exchange RGBA frames
 
-To check a local graphics stack, pack the sibling builds together. The
-combined install resolves the Skia and text layout peers from your archives.
+Pack the browser once to check the SVG, Skia and Canvas APIs together.
+Each module has its own import path, including `browser-typescript/skia`
+for the image encoder.
 
 ```sh
 graphics=$(mktemp -d)
-for repo in skia-typescript text-layout-typescript filter-effects-typescript pdf-typescript svg-typescript canvas-typescript; do
-  (cd "../$repo" && npm pack --pack-destination "$graphics") || exit 1
-done
+(cd ../browser-typescript && npm pack --pack-destination "$graphics")
 npm run check:packages -- --strict-api --all-types "$graphics"/*.tgz
 ```
 

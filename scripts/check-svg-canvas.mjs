@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { createCanvas, loadImage } from 'canvas-typescript';
-import { parseSVG } from 'svg-typescript';
+import { createCanvas, loadImage } from 'browser-typescript/canvas';
+import { parseSVG } from 'browser-typescript/svg';
 
 const art = parseSVG(`<svg width="3" height="1" xmlns="http://www.w3.org/2000/svg">
   <rect width="1" height="1" fill="#115599"/>

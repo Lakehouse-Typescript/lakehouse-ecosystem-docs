@@ -111,9 +111,9 @@ function check(dependencies) {
       fixture('check-model-clients.mjs', [
         'ollama-typescript', 'litellm-typescript', 'langchain-typescript', 'vllm-typescript',
       ]);
-      fixture('check-svg-canvas.mjs', ['svg-typescript', 'skia-typescript', 'canvas-typescript']);
+      fixture('check-svg-canvas.mjs', ['browser-typescript']);
       fixture('check-media-pipeline.mjs', [
-        'blender-typescript', 'skia-typescript', 'opencv-typescript', 'imagemagick-typescript', 'ffmpeg-typescript',
+        'blender-typescript', 'browser-typescript', 'opencv-typescript', 'imagemagick-typescript', 'ffmpeg-typescript',
       ], ['cad-typescript']);
       fixture('check-arrow-runs.mjs', ['arrow-typescript'], [
         'ducklake-typescript', 'spark-sql', 'iceberg-sql', 'trino-typescript', 'onnx-typescript', 'sklearn-typescript',

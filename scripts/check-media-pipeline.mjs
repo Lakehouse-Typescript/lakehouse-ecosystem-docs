@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Scene, cube, encodePNG, fromIndexedMesh, meshStats, render, toIndexedMesh } from 'blender-typescript';
-import { Image as Skia } from 'skia-typescript';
+import { Image as Skia } from 'browser-typescript/skia';
 import * as cv from 'opencv-typescript';
 import { Image as Magick } from 'imagemagick-typescript';
 import { decode, encode, fromImageData, toImageData, videoDuration } from 'ffmpeg-typescript';
