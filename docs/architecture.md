@@ -183,7 +183,8 @@ Package adapters use these structural expectations at integration boundaries:
 | Storage | Format readers use safe integer byte offsets and lengths. Storage adapters using `bigint` check that each offset fits before conversion. Writes and deletes identify one URI. Listing is prefix-based. Format adapters retain format-specific commit and atomicity rules. |
 | Errors | Preserve the native error code, SQLSTATE or HTTP status and the original `cause`. Retry adapters classify transient service and network failures by code or status. |
 | Cancellation | Accept `AbortSignal` for cancellable work and propagate its reason through nested operations. |
-| Streaming | Use `AsyncIterable` for pull-based streams, with an explicit close or cancellation path for owned resources. |
+| Streaming | Use `AsyncIterable` for pull-based streams. Close owned cursors on early exit and preserve the original read error if cleanup also fails. |
+| Resource ownership | Use `using` for synchronous cleanup and `await using` for asynchronous cleanup. Both delegate to the resource's existing cleanup method. The caller retains ownership of borrowed resources. |
 
 The local `lakehouse-kafka` retry adapter applies error classification and
 cancellation to Iceberg and Delta destinations. Package adapters remain the
