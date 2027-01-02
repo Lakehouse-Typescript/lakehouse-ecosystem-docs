@@ -10,7 +10,7 @@ Use Node.js 22.18 or later. Place the projects in sibling directories. Use the f
 
 ```sh
 for package in 'delta typescript' iceberg-typescript iceberg-catalog enzyme-typescript \
-  lakebranch-typescript lakepilot-typescript zerobus-typescript lakeflow-typescript \
+  zerobus-typescript lakeflow-typescript \
   reyden-typescript optima-typescript
 do
   (cd "$package" && npm ci && npm run build) || exit 1
@@ -19,7 +19,7 @@ cd lakehouse-ecosystem-docs
 npm run check:lakehouse
 ```
 
-The runner reads each checkout's package name from its manifest. The Lakebranch, Lakepilot and Lakeflow imports use `lakebranch`, `lakepilot` and `lakeflow`. The runner uses each package's public entry point and removes its temporary directories when finished. For an installed consumer, pass archives for all ten libraries to `npm run check:packages -- --strict-api`. The package check runs the same TypeScript example and validates its public types.
+The runner reads each checkout's package name from its manifest. The LakeFlow imports use `lakeflow/branch`, `lakeflow/pilot` and `lakeflow`. The runner uses each package's public entry point and removes its temporary directories when finished. For an installed consumer, pass archives for all eight libraries to `npm run check:packages -- --strict-api`. The package check runs the same TypeScript example and validates its public types.
 
 ## Follow an order
 
@@ -27,12 +27,12 @@ The runner reads each checkout's package name from its manifest. The Lakebranch,
 | --- | --- |
 | Zerobus | One order with a 64-bit ID arrives over HTTP. A gRPC retry returns the original commit receipt. |
 | Enzyme | A SQL view joins the orders with stores and computes revenue and order count by city. |
-| Lakebranch | A review renames Oslo to Bergen across two catalog tables. Both changes become visible in one transaction. A second review corrects a Delta order. |
-| Lakeflow | A quality check fails the first attempt. The next run replays the changed groups and commits the cursor. Separate merge deliveries publish the result to Iceberg and Delta. |
+| LakeFlow branch | A review renames Oslo to Bergen across two catalog tables. Both changes become visible in one transaction. A second review corrects a Delta order. |
+| LakeFlow | A quality check fails the first attempt. The next run replays the changed groups and commits the cursor. Separate merge deliveries publish the result to Iceberg and Delta. |
 | Reyden | A dashboard reads the saved view, the two published tables and a fresh join. The example checks all four answers. |
-| Optima and Lakepilot | Four lookups supply a workload profile. Lakepilot checks a maintenance preview against the current table version and compacts small files. Spark and DataFusion read the same published results through Optima. |
+| Optima and LakeFlow maintenance | Four lookups supply a workload profile. LakeFlow checks a maintenance preview against the current table version and compacts small files. Spark and DataFusion read the same published results through Optima. |
 
-An open Delta review defers Lakepilot vacuum. A private Iceberg reference preserves the reviewed history. Drop each review after publication to release its retention guard. Lakebranch publishes tables in one REST catalog atomically. Mixed-format merges use explicit, resumable publication with individual commits.
+An open Delta review defers vacuum. A private Iceberg reference preserves the reviewed history. Drop each review after publication to release its retention guard. LakeFlow publishes tables in one REST catalog atomically. Mixed-format merges use explicit, resumable publication with individual commits.
 
 ## Verify the totals
 
@@ -61,6 +61,6 @@ const dashboard = new Reyden().registerSnapshot('sales', signal => view.snapshot
 const result = await dashboard.query('SELECT * FROM sales ORDER BY revenue DESC');
 ```
 
-To deliver physical tables, connect `view.changes(['city'])` to a Lakeflow stream and call `deliver` with a distinct name for each destination. Start each projection with an empty table and use the same group keys for each merge.
+To deliver physical tables, connect `view.changes(['city'])` to a LakeFlow stream and call `deliver` with a distinct name for each destination. Start each projection with an empty table and use the same group keys for each merge.
 
 The complete example lives in `scripts/check-lakehouse-engines.mts` in this documentation checkout.

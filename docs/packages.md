@@ -45,19 +45,21 @@ For examples that use a running service, follow the package’s quick start for 
 ## Local package combinations
 
 Use [local archives](/guides/independent-packages) for the following workflows.
-Each checkout builds its own package. Lake repositories keep the `-typescript`
-suffix in their directory names. Use the short package name for imports.
-For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
+Build `lakeflow-typescript` once for every `lakeflow/` entry point below.
+Import `Pipeline` from `lakeflow` and `openWriter` from `lakeflow/checkpoints`.
 
 | Task | Packages |
 | --- | --- |
 | [Ingest orders over HTTP or gRPC](/guides/lakehouse-engines) | `zerobus-typescript` |
-| [Review and merge table changes](/guides/lakehouse-engines) | `lakebranch`, `iceberg-catalog` |
+| [Review and merge table changes](/guides/lakehouse-engines) | `lakeflow/branch`, `iceberg-catalog` |
 | [Maintain and serve incremental SQL views](/guides/lakehouse-engines) | `enzyme-typescript`, `lakeflow`, `reyden-typescript` |
-| [Plan and apply table maintenance](/guides/lakehouse-engines) | `lakepilot`, `optima-typescript` |
-| Compare keyed exports with exact integers and decimals | `lakediff`, `laketypes` |
-| Replay interrupted writes and resume from saved receipts | `lakereplay`, `lakecheckpoints` |
-| Combine text and vector rankings | `lakesearch`, `lucene-typescript`, `faiss-typescript` |
+| [Plan and apply table maintenance](/guides/lakehouse-engines) | `lakeflow/pilot`, `optima-typescript` |
+| Compare keyed exports with exact integers and decimals | `lakeflow/diff`, `lakeflow/types` |
+| Replay interrupted writes and resume from saved receipts | `lakeflow/replay`, `lakeflow/checkpoints` |
+| Verify a publication and diagnose drift | `lakeflow/recovery` |
+| Schedule faults and check concurrent histories | `lakeflow/simulation`, `lakeflow/verification` |
+| Coordinate checkpoint writers | `lakeflow/coordination`, `foundationdb-typescript` |
+| Combine text and vector rankings | `lakeflow/search`, `lucene-typescript`, `faiss-typescript` |
 | Open a Parquet file and work with selected rows | `opendal-typescript`, `parquet-typescript`, `beam-typescript`, `daft-typescript`, `deequ-typescript` |
 | Turn a query result into a dataframe | `pandas-typescript` or `daft-typescript` with `duckdb-typescript`, `doris-typescript`, `greptime-db`, `iceberg-sql` or `spark-sql` |
 | Translate PostgreSQL expressions for another engine | `sqlglot-typescript` |
@@ -102,12 +104,7 @@ For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 | [`bruin-typescript`](https://github.com/Lakehouse-Typescript/bruin-typescript#run-an-orders-pipeline) | Run a DuckDB pipeline and check order totals · [Demo](https://github.com/Lakehouse-Typescript/bruin-typescript/blob/main/examples/orders.mjs) | [`bruin-ts`](https://github.com/Lakehouse-Typescript/bruin-typescript#install-from-source) |
 | [`enzyme-typescript`](https://github.com/Lakehouse-Typescript/enzyme-typescript#quick-start) | Refresh a materialized view incrementally · [Demo](https://github.com/Lakehouse-Typescript/enzyme-typescript/blob/main/examples/orders.mjs) | [`enzyme`](https://github.com/Lakehouse-Typescript/enzyme-typescript#command-line) |
 | [`flink-typescript`](https://github.com/Lakehouse-Typescript/flink-typescript#quick-start) | Process event streams with keyed state · [Demo](https://github.com/Lakehouse-Typescript/flink-typescript/blob/main/examples/checkpoint-publication.mjs) | [Example](https://github.com/Lakehouse-Typescript/flink-typescript#recover-a-running-total) |
-| [`lakebranch`](https://github.com/Lakehouse-Typescript/lakebranch-typescript#quick-start) | Review changes across Iceberg and Delta · [Demo](https://github.com/Lakehouse-Typescript/lakebranch-typescript/blob/main/examples/orders.mjs) | [`lakebranch`](https://github.com/Lakehouse-Typescript/lakebranch-typescript#command-line) |
-| [`lakecheckpoints`](https://github.com/Lakehouse-Typescript/lakecheckpoints-typescript#try-a-restart) | Resume a batch after a partial delivery · [Demo](https://github.com/Lakehouse-Typescript/lakecheckpoints-typescript/blob/main/examples/readings.mjs) | [`lakecheckpoints`](https://github.com/Lakehouse-Typescript/lakecheckpoints-typescript#inspect-progress) |
-| [`lakediff`](https://github.com/Lakehouse-Typescript/lakediff-typescript#try-the-orders-example) | Compare exports by key and exact value · [Demo](https://github.com/Lakehouse-Typescript/lakediff-typescript/blob/main/examples/demo.mjs) | [`lakediff`](https://github.com/Lakehouse-Typescript/lakediff-typescript#compare-json-lines) |
-| [`lakeflow`](https://github.com/Lakehouse-Typescript/lakeflow-typescript#quick-start) | Run an incremental data pipeline · [Demo](https://github.com/Lakehouse-Typescript/lakeflow-typescript/blob/main/examples/orders.mts) | [`lakeflow`](https://github.com/Lakehouse-Typescript/lakeflow-typescript#command-line) |
-| [`lakepilot`](https://github.com/Lakehouse-Typescript/lakepilot-typescript#quick-start) | Plan compaction and table maintenance · [Demo](https://github.com/Lakehouse-Typescript/lakepilot-typescript/blob/main/examples/orders.mjs) | [`lakepilot`](https://github.com/Lakehouse-Typescript/lakepilot-typescript#command-line) |
-| [`lakereplay`](https://github.com/Lakehouse-Typescript/lakereplay-typescript#run-the-example) | Replay delivery failures from a saved seed · [Demo](https://github.com/Lakehouse-Typescript/lakereplay-typescript/blob/main/examples/readings.mjs) | [`lakereplay`](https://github.com/Lakehouse-Typescript/lakereplay-typescript#save-and-replay-a-schedule) |
+| [`lakeflow`](https://github.com/Lakehouse-Typescript/lakeflow-typescript#quick-start) | Run, publish, verify and recover a pipeline · [Demo](https://github.com/Lakehouse-Typescript/lakeflow-typescript/blob/main/examples/orders.mts) | [`lakeflow`](https://github.com/Lakehouse-Typescript/lakeflow-typescript#command-line) |
 | [`nextflow-typescript`](https://github.com/Lakehouse-Typescript/nextflow-typescript#quick-start) | Plan and resume a workflow · [Demo](https://github.com/Lakehouse-Typescript/nextflow-typescript/blob/main/examples/words.mjs) | [`nextflow-ts`](https://github.com/Lakehouse-Typescript/nextflow-typescript#command-line) |
 | [`optima-typescript`](https://github.com/Lakehouse-Typescript/optima-typescript#quick-start) | Choose indexes for a query workload · [Demo](https://github.com/Lakehouse-Typescript/optima-typescript/blob/main/examples/orders.mts) | [`optima`](https://github.com/Lakehouse-Typescript/optima-typescript#command-line) |
 | [`pekko-typescript`](https://github.com/Lakehouse-Typescript/pekko-typescript#quick-start) | Coordinate actors and recover their state · [Demo](https://github.com/Lakehouse-Typescript/pekko-typescript/blob/main/examples/bank.ts) | [Example](https://github.com/Lakehouse-Typescript/pekko-typescript#check-an-actor-after-a-restart) |
@@ -158,7 +155,6 @@ For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 | [`data-contracts-typescript`](https://github.com/Lakehouse-Typescript/data-contracts-typescript#try-the-orders-example) | Validate rows and generate schemas from ODCS · [Demo](https://github.com/Lakehouse-Typescript/data-contracts-typescript/blob/main/examples/orders.mjs) | [`odcs`](https://github.com/Lakehouse-Typescript/data-contracts-typescript#use-the-cli) |
 | [`deequ-typescript`](https://github.com/Lakehouse-Typescript/deequ-typescript#quick-start) | Check missing values and duplicate keys · [Demo](https://github.com/Lakehouse-Typescript/deequ-typescript/blob/main/examples/basic.ts) | [Example](https://github.com/Lakehouse-Typescript/deequ-typescript#verify-a-query-result) |
 | [`great-expectations-typescript`](https://github.com/Lakehouse-Typescript/great-expectations-typescript#try-the-example) | Validate batches against expectation suites · [Demo](https://github.com/Lakehouse-Typescript/great-expectations-typescript/blob/main/examples/orders.mjs) | [`gx-ts`](https://github.com/Lakehouse-Typescript/great-expectations-typescript#run-a-suite-from-the-terminal) |
-| [`laketypes`](https://github.com/Lakehouse-Typescript/laketypes-typescript#run-the-full-example) | Preserve integers, decimals and timestamps · [Demo](https://github.com/Lakehouse-Typescript/laketypes-typescript/blob/main/examples/demo.mjs) | [Example](https://github.com/Lakehouse-Typescript/laketypes-typescript#compare-two-exports) |
 | [`openmetadata-typescript`](https://github.com/Lakehouse-Typescript/openmetadata-typescript#trace-order-quality-through-reports) | Follow a quality result into downstream reports · [Demo](https://github.com/Lakehouse-Typescript/openmetadata-typescript/blob/main/examples/demo.mjs) | [Example](https://github.com/Lakehouse-Typescript/openmetadata-typescript#trace-a-single-column) |
 | [`schema-registry-kafka`](https://github.com/Lakehouse-Typescript/schema-registry-kafka#quick-start) | Register and evolve Kafka schemas | [`schema-registry-kafka`](https://github.com/Lakehouse-Typescript/schema-registry-kafka#command-line) |
 
@@ -232,7 +228,6 @@ For example, build `lakeflow-typescript` and import `Pipeline` from `lakeflow`.
 | --- | --- | --- |
 | [`elasticsearch-typescript`](https://github.com/Lakehouse-Typescript/elasticsearch-typescript#quick-start) | Index documents and search over HTTP · [Demo](https://github.com/Lakehouse-Typescript/elasticsearch-typescript/blob/main/examples/quickstart.mjs) | [`elasticsearch`](https://github.com/Lakehouse-Typescript/elasticsearch-typescript#command-line) |
 | [`faiss-typescript`](https://github.com/Lakehouse-Typescript/faiss-typescript#start-with-exact-search) | Find nearest neighbors in dense vectors · [Demo](https://github.com/Lakehouse-Typescript/faiss-typescript/blob/main/examples/search.mjs) | [Example](https://github.com/Lakehouse-Typescript/faiss-typescript#combine-text-and-vector-matches) |
-| [`lakesearch`](https://github.com/Lakehouse-Typescript/lakesearch-typescript#try-it) | Combine full-text and vector rankings · [Demo](https://github.com/Lakehouse-Typescript/lakesearch-typescript/blob/main/examples/demo.mjs) | [`lakesearch`](https://github.com/Lakehouse-Typescript/lakesearch-typescript#query-from-the-command-line) |
 | [`lance-typescript`](https://github.com/Lakehouse-Typescript/lance-typescript#quick-start) | Search vectors in a columnar dataset · [Demo](https://github.com/Lakehouse-Typescript/lance-typescript/blob/main/examples/quickstart.mts) | [Example](https://github.com/Lakehouse-Typescript/lance-typescript#verify-a-nearest-neighbor) |
 | [`lucene-typescript`](https://github.com/Lakehouse-Typescript/lucene-typescript#run-locally) | Index text and explain ranked results · [Demo](https://github.com/Lakehouse-Typescript/lucene-typescript/blob/main/examples/search.mjs) | [Example](https://github.com/Lakehouse-Typescript/lucene-typescript#add-semantic-matches) |
 | [`qdrant-typescript`](https://github.com/Lakehouse-Typescript/qdrant-typescript#quick-start) | Search collections by vector and filter · [Demo](https://github.com/Lakehouse-Typescript/qdrant-typescript/blob/main/examples/hybrid.mjs) | [`qdrant-ts`](https://github.com/Lakehouse-Typescript/qdrant-typescript#command-line) |

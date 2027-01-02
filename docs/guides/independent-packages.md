@@ -1,6 +1,6 @@
 ---
 title: "Connect independent TypeScript packages"
-description: "Use byte ranges, query results and row iterators to connect local builds. Check a shared Delta feed through a Lakeflow restart."
+description: "Use byte ranges, query results and row iterators to connect local builds. Check a shared Delta feed through a LakeFlow restart."
 ---
 
 # Connect independent packages
@@ -189,9 +189,9 @@ view of each value aligned with the data it receives.
 | API | How to update a caller |
 | --- | --- |
 | Spark SQL, Iceberg SQL, Parquet, XTable and Fluss | Include every field you read in the projection. Use `as const` for reusable lists and check fields chosen at runtime. |
-| Arrow and LakeTypes | Keep schema fields in order. Use `RecordOf<typeof columns, 'json'>` for LakeTypes JSON output and `RecordOf<typeof columns>` for decoded rows. |
+| Arrow and LakeFlow types | Keep schema fields in order. Use `RecordOf<typeof columns, 'json'>` for JSON output and `RecordOf<typeof columns>` for decoded rows. |
 | ClickHouse and Timeplus | Check `result.kind === 'command'` before using `rowsAffected`. Pass a literal Timeplus `rowMode` or narrow each row with `Array.isArray`. |
-| Lakebranch | Supply `after` for inserts, `before` for deletes and both rows for updates. |
+| LakeFlow branch | Supply `after` for inserts, `before` for deletes and both rows for updates. |
 | Zerobus and Tableflow | Pass a target name from the bus configuration. Include `topic` and `format` in materializer metric labels. |
 | Delta on Google Cloud Storage | Keep your SDK client for provider-specific operations. Pass the same client to `GcsStorage` for table operations. |
 | Redis and Unity Catalog | Read replies by their input positions. Build grant changes with mutable arrays, then pass the finished arrays as readonly inputs. |
@@ -322,11 +322,11 @@ Run against a fixed snapshot when actions should see the same input.
 ## Pass rows between stages
 
 ```js
-import { Pipeline as Lakeflow, fromRows } from 'lakeflow'
+import { Pipeline as LakeFlow, fromRows } from 'lakeflow'
 import { Pipeline as Beam } from 'beam-typescript'
 import { fromSource } from 'daft-typescript'
 
-const job = new Lakeflow('shop')
+const job = new LakeFlow('shop')
 const orders = job.connect('orders', fromRows([{ id: 1n, amount: 5 }, { id: 2n, amount: 3 }]))
 await job.run()
 const doubled = new Beam()

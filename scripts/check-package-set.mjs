@@ -169,7 +169,7 @@ function check(dependencies) {
         'delta-typescript', 'opensharing-typescript', 'lakeflow', 'iceberg-typescript',
       ]);
       fixture('check-lakehouse-engines.mts', [
-        'enzyme-typescript', 'lakebranch', 'lakepilot', 'zerobus-typescript',
+        'enzyme-typescript', 'zerobus-typescript',
         'lakeflow', 'reyden-typescript', 'optima-typescript',
         'iceberg-typescript', 'iceberg-catalog', 'delta-typescript',
       ]);

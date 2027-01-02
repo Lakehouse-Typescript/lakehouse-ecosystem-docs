@@ -12,21 +12,21 @@ independent clients used to check each workflow.
 
 | Task | Start here | Main packages |
 | --- | --- | --- |
-| Ingest orders, review changes and refresh a dashboard | [Maintain a live sales dashboard](/guides/lakehouse-engines) | Zerobus, Lakebranch, Enzyme, Lakepilot, Lakeflow, Reyden, Optima |
+| Ingest orders, review changes and refresh a dashboard | [Maintain a live sales dashboard](/guides/lakehouse-engines) | Zerobus, Enzyme, LakeFlow, Reyden, Optima |
 | Verify a vector search and trace its latency | [Trace a vector search](/guides/traced-search) | Ray, PyTorch, Qdrant, SciPy, OpenTelemetry, Prometheus, Greptime, Grafana |
 | Train on a historical snapshot and score updated rows | [Serve delivery models](/guides/feature-serving) | Hudi, Arrow, scikit-learn, XGBoost, MLflow |
 | Compare order eligibility and live features | [Check five dispatch orders](/guides/order-eligibility) | OpenDAL, SQLGlot, SeaTunnel, DataFusion, Chronon |
-| Read Parquet, convert query results or resume a shared table | [Connect independent packages](/guides/independent-packages) | OpenDAL, Beam, Daft, pandas, Lakeflow, OpenSharing |
+| Read Parquet, convert query results or resume a shared table | [Connect independent packages](/guides/independent-packages) | OpenDAL, Beam, Daft, pandas, LakeFlow, OpenSharing |
 | Move Kafka records into Iceberg and Delta tables | [Stream Kafka into lakehouse tables](/guides/kafka-to-lakehouse) | `lakehouse-kafka`, `kafka-platform`, `iceberg-catalog`, `iceberg-typescript`, `delta-typescript` |
 | Reopen a report after an S3 overwrite | [Join two pinned objects](/guides/snapshot-query) | OpenDAL, S3, Arrow, Parquet, Lakehouse MCP |
-| Replay a published report through two formats | [Reopen a Delta and Iceberg publication](/guides/publication-replay) | XTable, Unity Catalog, OpenSharing, Lakeflow |
+| Replay a published report through two formats | [Reopen a Delta and Iceberg publication](/guides/publication-replay) | XTable, Unity Catalog, OpenSharing, LakeFlow |
 | Search a ledger and verify the match in SQL | [Share one Arrow export](/guides/ledger-search) | ClickHouse, Airflow, Doris, Lance |
 | Share an export between workers and recover after a retry | [Replay a shipment export](/guides/shipment-replay) | Daft, OpenDAL, S3, Airflow, Lance, Doris |
 | Recover a database sync at a file boundary | [Resume an order sync](/guides/order-changes) | Debezium, SeaTunnel, Arrow, Beam, OpenDAL, Airbyte |
 | Upgrade Kafka records and recover partial writes | [Replay orders across schema versions](/guides/evolving-orders) | Schema Registry, Camel, Kafka, Delta, Cassandra, Protobuf |
 | Run one query against the same Arrow file in two engines | [Compare ordered pages](/guides/portable-orders) | Substrait, Velox, Arrow, DataFusion, Deequ, DataSketches |
 | Query a current Iceberg snapshot | [Query and refresh Iceberg tables](/guides/query-iceberg) | `iceberg-sql`, `spark-sql`, `iceberg-typescript` |
-| Follow an order across a restart and trace its report | [Trace a paid order](/guides/order-lineage) | Flink, Lakeflow, dbt, DataFusion, Flight SQL, OpenLineage, Marquez |
+| Follow an order across a restart and trace its report | [Trace a paid order](/guides/order-lineage) | Flink, LakeFlow, dbt, DataFusion, Flight SQL, OpenLineage, Marquez |
 | Stream a Parquet report to TypeScript and Python | [Serve Parquet over Flight SQL](/guides/arrow-flight) | `parquet-typescript`, `datafusion-typescript`, `arrow-flight`, `arrow-typescript` |
 | Explore an Iceberg table from an MCP client | [Explore Iceberg with MCP](/guides/explore-iceberg-with-mcp) | `lakehouse-mcp`, `iceberg-typescript`, `iceberg-sql` |
 | Read a REST catalog from Python | [Use external Python clients](/guides/python-interop) | `iceberg-catalog`, `iceberg-typescript`, `iceberg-sql` |

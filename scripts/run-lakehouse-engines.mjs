@@ -10,8 +10,7 @@ try {
   await mkdir(join(cwd, 'node_modules'));
   for (const directory of [
     'delta typescript', 'iceberg-typescript', 'iceberg-catalog', 'enzyme-typescript',
-    'lakepilot-typescript', 'lakebranch-typescript', 'zerobus-typescript',
-    'lakeflow-typescript', 'reyden-typescript', 'optima-typescript',
+    'zerobus-typescript', 'lakeflow-typescript', 'reyden-typescript', 'optima-typescript',
   ]) {
     const { name } = JSON.parse(await readFile(join(repos, directory, 'package.json'), 'utf8'));
     await symlink(join(repos, directory), join(cwd, 'node_modules', name), 'dir');
